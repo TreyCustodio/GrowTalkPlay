@@ -1,0 +1,17 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "description": "milestone 1 server/backend",
+  "license": "ISC",
+  "author": "Trey Custodio",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "test": "nodemon index.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.4",
+    "express": "^5.2.1",
+    "nodemon": "^3.1.14"
+  }
+}
