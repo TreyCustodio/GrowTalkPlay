@@ -1,17 +1,19 @@
 :root {
-  --text: #6b6375;
+  /* Vite Template Styles **/
+  --text: #756363;
   --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
+  --bg: rgb(245,255,245);
+  --border: rgb(120,170,120,1.0);
   --code-bg: #f4f3ec;
   --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
+  --accent-bg: rgba(245, 255, 255, 1.0);
+  --accent-border: rgba(100, 100, 255, 1.0);
   --social-bg: rgba(244, 243, 236, 0.5);
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --title: 'Georgia';
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
@@ -25,12 +27,24 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
+  /* GTP Buttons **/
+  --login-button: rgba(0,200,0,0.8);
+  --border-login: rgba(200, 255, 200, 1.0);
+
+  /* GTP UI **/
+  --title-color: rgb(0,80,0,1.0);
+  --title-background: rgba(170, 225, 170, 1.0);
+  --border-gtp: rgb(50,100,50,0.2);
+  --greyL: rgb(120,120,120,1.0);
+
   @media (max-width: 1024px) {
     font-size: 16px;
   }
+
+
 }
 
-@media (prefers-color-scheme: dark) {
+/* @media (prefers-color-scheme: dark) {
   :root {
     --text: #9ca3af;
     --text-h: #f3f4f6;
@@ -48,7 +62,7 @@
   #social .button-icon {
     filter: invert(1) brightness(2);
   }
-}
+} */
 
 body {
   margin: 0;
