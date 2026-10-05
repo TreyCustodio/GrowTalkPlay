@@ -9,12 +9,12 @@ function Header() {
     return (
         <>
             <section id="title">
-            <div>
-                <img src={sprout}></img>
-                <text>GrowTalkPlay</text>
-                <img src={sprout2}></img>
+                <div>
+                    <img src={sprout}></img>
+                    <text>GrowTalkPlay</text>
+                    <img src={sprout2}></img>
 
-            </div>
+                </div>
             </section>
             <section id="spacer"></section>
         </>

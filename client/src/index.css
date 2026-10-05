@@ -32,7 +32,9 @@
   --border-login: rgba(200, 255, 200, 1.0);
 
   /* GTP UI **/
-  --title-color: rgb(0,80,0,1.0);
+  --title-color: rgb(0,200,0,1.0);
+  --title-shadow: rgb(0,80,0,1.0);
+  --title-shadow-a: rgb(0,80,0,0.4);
   --title-background: rgba(170, 225, 170, 1.0);
   --border-gtp: rgb(50,100,50,0.2);
   --greyL: rgb(120,120,120,1.0);
@@ -67,6 +69,8 @@
 body {
   margin: 0;
 }
+
+
 
 #root {
   width: 1126px;
@@ -122,4 +126,8 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
+}
+
+button {
+  cursor: pointer;
 }

@@ -1,9 +1,19 @@
+/* ============================
+   App Component Styles
+
+   Original Template Written by Vite
+   Modifed by Trey Custodio
+   ============================ */
+
+
 #title {
   display: flex;
   flex-direction: column;
   place-content: top;
   place-items: top;
   padding-bottom: 32px;
+  text-shadow: 2px 1px var(--title-shadow);
+
   /* flex-grow: 1; */
 
   /* @media (max-width: 1024px) {
@@ -31,6 +41,7 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
 }
 
 #title img{

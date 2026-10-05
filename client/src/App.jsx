@@ -7,7 +7,11 @@ import Otp from "./Otp.jsx";
 
 import './App.css'
 
-
+/**
+ * The foundation of GrowTalkPlay.
+ * Routes each of the pages, providing
+ * efficient navigation of the pages
+ */
 function App() {
   return (
     <>
@@ -18,8 +22,6 @@ function App() {
           <Route path="/otp" element = {<Otp />} />
           <Route path="/login" element = {<Login />} />
           <Route path="/dashboard" element = {<Dashboard />} />
-
-
         </Routes>
       </BrowserRouter>
     </>
