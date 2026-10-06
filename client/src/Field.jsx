@@ -1,15 +1,20 @@
 /**
- * A basic Text-entry Field
+ * A basic Text-entry Field.
+ * Don't forget to render its children!!
+ * 
+ * For Errors: Only render the error message
+ * of there is an error!
  */
 
 
-function Field({label}) {
+function Field({label, error, children}) {
     return (
         <div>
             <label>{label}</label>
-            <input></input>
+            {children}
+            {error && <div className="signup-error"> {error} </div>}
         </div>
-    )
+    );
 }
 
 export default Field

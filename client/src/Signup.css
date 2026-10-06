@@ -30,6 +30,7 @@
 
 #signup-box input {
     background-color: var(--border-login);
+    color: black;
 }
 
 #signup-box label{
@@ -69,16 +70,20 @@
 
 
 
+#signup-form input text{
+    color: black;
+}
 
-
+/*
 .signup-form {
     max-width: 620px;
     margin: 0;
     padding: 26px 30px;
     background-color: var(--bg);
     border-radius: 10px;
-    /* box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08); */
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
 }
+*/
 
 /* Title */
 .signup-title {

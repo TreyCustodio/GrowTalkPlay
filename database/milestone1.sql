@@ -40,8 +40,8 @@ CREATE TABLE `user_info` (
 -- Dumping data for table `user_info`
 --
 
-INSERT INTO `user_info` (`u_id`, `u_first_name`, `u_last_name`, `u_email`, `u_password`, `u_is_verified`) VALUES
-(1, 'Trey', 'Custodio', 'treyquad374@gmail.com', '123456789', 1);
+-- INSERT INTO `user_info` (`u_id`, `u_first_name`, `u_last_name`, `u_email`, `u_password`, `u_is_verified`) VALUES
+-- (1, 'Trey', 'Custodio', 'treyquad374@gmail.com', '123456789', 1);
 
 --
 -- Indexes for dumped tables
