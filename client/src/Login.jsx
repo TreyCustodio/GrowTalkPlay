@@ -36,15 +36,35 @@ function Login() {
 
             // Wait for the response and log it
             const result = await response.json().catch(() => ({}));
+            
+            // Blacklisted User!
+            if (response.status === 403) {
+                console.log("Forbidden!");
+                navigate("/unauthorized");
+                return;
+            }
 
-            if (!response.ok) {
+            else if (!response.ok) {
                 console.log("Login Failed.");
                 // setError(result?.message || "Login failed");
                 return;
             }
             console.log(result);
+
+            // Check if the user is already verified by fetching their data
+            // const get_response = await fetch('http://localhost:8080/user/data', {
+            //     method: 'GET',
+
+            //     headers: {
+            //         'Content-Type': 'application/json'
+            //     },
+
+            //     body: enteredEmail
+            // });
+            
+            
             localStorage.setItem("pendingOtpEmail", enteredEmail);
-            navigate("/otp");
+            navigate("/2fa");
         
         // Catch any errors and display them
         } catch (err) {
@@ -79,6 +99,8 @@ function Login() {
 
                 <button id="signup-btn" type="submit" onClick={(e) => handleLogin(e)}>Log in</button>
             </form>
+                <button id="signup-btn" type="submit" onClick={() => navigate("/dashboard")}>Dashboard</button>
+
 
         </section>
         

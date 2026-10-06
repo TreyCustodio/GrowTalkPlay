@@ -27,6 +27,31 @@ function Signup() {
     // Keep track of errors in the form
     const [errors, setErrors] = useState({});
 
+    // Validate the form's fields and return any errors
+    function validate() {
+        const e = {};
+        if (!form.firstName.trim()) {
+            e.firstName = "First name is required";
+        }
+
+        if (!form.lastName.trim()) {
+            e.lasttName = "Last name is required";
+        }
+
+        if (!form.email.includes("@")) {
+            e.email = "Invalid email";
+        }
+
+        if (form.password.length < 6) {
+            e.password = "Password must be at least 6 characters";
+        }
+
+        if (!form.confirmPassword || form.password !== form.confirmPassword) {
+            e.confirmPassword = "Passwords do not match";
+        }
+
+        return e;
+    }
 
     // Update a specific value in a field
     function updateField(field, value) {
@@ -40,12 +65,15 @@ function Signup() {
         // Prevent default clicking behavior
         e.preventDefault();
 
-        // onSignUp({
-        //     firstName: form.firstName,
-        //     lastName: form.lastName,
-        //     uid: form.uid,
-        //     email: form.email.toLowerCase()
-        // });
+        // Display errors
+        const errs = validate();
+        setErrors(errs);
+
+        // Prevent registration if there are any errors
+        if (Object.keys(errs).length > 0) {
+            return;
+        }
+        
 
         try {
             console.log("submit")
@@ -70,7 +98,20 @@ function Signup() {
             // Wait for the response and log it
             const result = await response.json();
             console.log(result);
-            navigate("/login");
+
+
+            if (!response.ok) {
+                console.log("Email already exists");
+                const err = {email : "A user with this email already exists"};
+                setErrors(err);
+            }
+
+            // Proceed to email verification :D
+            else {
+                localStorage.setItem("pendingOtpEmail", form.email.toLowerCase());
+                navigate("/verify-email");
+            }
+            
 
             // Proceed to the OTP Verification Page
 
@@ -115,6 +156,14 @@ function Signup() {
                         type="password"
                         value = {form.password}
                         onChange={(e) => updateField("password", e.target.value)}
+                    />
+                </Field>
+
+                <Field label="Confirm Password" error = {errors.confirmPassword}>
+                    <input
+                        type="password"
+                        value = {form.confirmPassword}
+                        onChange={(e) => updateField("confirmPassword", e.target.value)}
                     />
                 </Field>
 

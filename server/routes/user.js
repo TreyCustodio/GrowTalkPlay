@@ -15,6 +15,7 @@ import { Router } from "express";
 import { connection } from "../utils/connection.js";
 import { comparePassword, hashPassword } from "../utils/hash.js";
 import { sendEmail } from "../utils/email.js";
+import { generateOtp } from "../utils/generateOtp.js";
 
 const user = Router();
 
@@ -24,14 +25,26 @@ const user = Router();
  * ===================
  */
 user.get("/user/profile", (req, res) => {
-    console.log(req);
     res.json({
-        status: 200,
-        message: "Fetched user data successfully",
-        data: req.session.user
+        status: 500,
+        message: "Unable to fetch user data",
+        data: null
     })
-    console.log("Fetched user data!");
 })
+
+// user.get("/user/data", (req, res) => {
+//     const u_email = req.body;
+//     const [matching_rows] = await connection.execute(
+//             "SELECT * FROM user_info WHERE u_email = ? LIMIT 1",
+//             [u_email]
+//     );
+
+//     res.json({
+//         status: 200,
+//         message: "Fetched user verification status successfully",
+//         data: 
+//     })
+// })
 
 
 /**
@@ -41,10 +54,8 @@ user.get("/user/profile", (req, res) => {
  * =====================
  */
 user.post("/user/signup", async (req, res) => {
-    console.log("POST Received...");
+    console.log("Signup POST Received...");
     try {
-        console.log(connection)
-        console.log(req.body)
         const {
             u_first_name,
             u_last_name,
@@ -63,14 +74,31 @@ user.post("/user/signup", async (req, res) => {
             });
         }
         
+        // Compare the user's email to the DB
+        const [matching_rows] = await connection.execute(
+            "SELECT * FROM user_info WHERE u_email = ? LIMIT 1",
+            [u_email]
+        );
+
+        if (matching_rows.length > 0) {
+            console.log("Error: Found existing user");
+            res.status(400).json({
+                status: 400,
+                message: "A user with the same email already exists",
+                data: null
+            });
+
+            return;
+        }
+        
         // Hash the password immediately
         const hashedPassword = hashPassword(u_password);
-        
+
         // Insert the user into the database by performing Queries
-        const [rows] = await connection.execute(
+        const [info_rows] = await connection.execute(
             `INSERT INTO user_info
-            (u_first_name, u_last_name, u_email, u_password, u_is_verified)
-            VALUES (?, ?, ?, ?, ?)`,
+            (u_first_name, u_last_name, u_email, u_password, u_is_verified, account_creation)
+            VALUES (?, ?, ?, ?, ?, CURRENT_DATE())`,
             [   
                 u_first_name,
                 u_last_name,
@@ -80,11 +108,26 @@ user.post("/user/signup", async (req, res) => {
             ]
         );
 
+        // Create Otp and insert relevant information into the table
+        const [otp, expiresAt] = generateOtp();
+
+        const [otp_rows] = await connection.execute(
+            `INSERT INTO email_otp
+            (email, expires_at, otp)
+            VALUES (?, ?, ?)`,
+            [   
+                u_email,
+                expiresAt,
+                otp,
+            ]
+        );
+        
+
         // Complete and confirm the registration
         res.status(201).json({
             status: 201,
             message: "User created successfully",
-            data: { insertId: rows.insertId }
+            data: { insertId: info_rows.insertId }
         });
 
         // Create a session for the user
@@ -129,7 +172,6 @@ user.post("/user/login", async (req, res) => {
     try {
         // Grab the email and password from the request body
         const {u_email, u_password} = req.body || {}
-        console.log(u_email, u_password);
 
         // Confirm the required fields are present
         if (!u_email || !u_password) {
@@ -158,6 +200,15 @@ user.post("/user/login", async (req, res) => {
 
         // Get the user data
         const userData = rows[0];
+        
+        // Check if the user is blacklisted
+        if (userData.blacklisted) {
+            return res.status(403).json({
+                status: 403,
+                message: "Blacklisted user",
+                data: null
+            });
+        }
 
         // Compare the password in the database to the provided password
         if (!comparePassword(u_password, userData.u_password)) {
@@ -165,7 +216,7 @@ user.post("/user/login", async (req, res) => {
                 status: 401,
                 message: "Invalid email or password",
                 data: null
-            })
+            });
         }
 
         // Remove the password from userData to avoid sending it back to the client
@@ -173,8 +224,8 @@ user.post("/user/login", async (req, res) => {
         
         // Generate OTP and store it in the DB
         // Dr. Arif's code:
-        const otp = Math.floor(100000 + Math.random() * 900000).toString();
-        const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+        const [otp, expiresAt] = generateOtp();
+ 
 
         await connection.execute(
             `
@@ -213,6 +264,9 @@ user.post("/user/login", async (req, res) => {
         })
     }
 });
+
+
+
 
 
 /**
@@ -308,6 +362,51 @@ user.post('/user/verify-otp', async (req, res) => {
 
     // console.log(req.body);
 });
+
+
+// Resend the verification email
+user.post('/user/send-otp', async (req, res) => {
+    try {
+        const {u_email} = req.body || {};
+
+        // Generate OTP
+        const [otp, expiresAt] = generateOtp();
+        
+        console.log(u_email);
+        // Store in DB
+        await connection.execute(
+            `
+          INSERT INTO email_otp (email, otp, expires_at)
+          VALUES (?, ?, ?)
+          ON DUPLICATE KEY UPDATE
+            otp = VALUES(otp),
+            expires_at = VALUES(expires_at)
+          `,
+            [u_email, otp, expiresAt]
+        );
+
+        // Send the OTP via email
+        const subject = "GrowTalkPlay Login OTP";
+        const body = `
+          <h2>Login Verification</h2>
+          <p>Your OTP is:</p>
+          <h1 style="letter-spacing:2px;">${otp}</h1>
+          <p>This OTP will expire in 5 minutes.</p>
+        `;
+        
+        sendEmail(u_email, subject, body);
+
+        return res.status(200).json({
+            status: 200,
+            message: "A one-time password has been sent to your email. Please verify to complete login",
+            email: u_email
+        });
+
+    } catch(err) {
+        console.error("Error fetching user", err);
+    }
+})
+
 
 
 // Handle a basic GET Request

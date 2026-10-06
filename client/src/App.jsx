@@ -4,6 +4,10 @@ import Signup from "./Signup.jsx";
 import Login from "./Login.jsx";
 import Dashboard from "./Dashboard.jsx";
 import Otp from "./Otp.jsx";
+import Unauthorized from './Unauthorized.jsx';
+import TwoFactor from './TwoFactor.jsx';
+import VerifyEmail from './VerifyEmail.jsx';
+
 
 import './App.css'
 
@@ -20,8 +24,12 @@ function App() {
           <Route path="/" element = {<Home />} />
           <Route path="/signup" element = {<Signup />} />
           <Route path="/otp" element = {<Otp />} />
+          <Route path="/verify-email" element = {<VerifyEmail />} />
+          <Route path="/2fa" element = {<TwoFactor />} />
           <Route path="/login" element = {<Login />} />
           <Route path="/dashboard" element = {<Dashboard />} />
+          <Route path="/unauthorized" element = {<Unauthorized />} />
+
         </Routes>
       </BrowserRouter>
     </>

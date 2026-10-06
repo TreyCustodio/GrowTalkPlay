@@ -4,10 +4,12 @@ import Header from "./Header.jsx";
 import Field from "./Field.jsx";
 import "./Signup.css";
 
-function Otp() {
+function Otp({label}) {
 
     const [otp, setOtp] = useState("");
     const [error, setError] = useState("");
+
+    // Loading state implemented but not used
     const [loading, setLoading] = useState(false);
 
 
@@ -15,6 +17,33 @@ function Otp() {
 
     // Grab the email stored in local storage
     const email = localStorage.getItem("pendingOtpEmail") || "";
+
+    // async function reSendOtp(e) {
+    //     e.preventDefault();
+    //     console.log("Resending email...");
+    //     try {
+    //         const response = await fetch('http://localhost:8080/user/send-otp', {
+    //             method: "POST",
+    //             headers: {"Content-Type": "application/json"},
+    //             body: JSON.stringify({
+    //                 email
+    //             })
+    //         })
+
+    //         const result = await response.json().catch(() => ({}));
+
+    //         if(!response.ok){
+    //             setError(result?.message || "Failed verifying OTP");
+    //         }
+
+    //         else {
+    //             console.log("Successfully sent email")
+    //         }
+
+    //     } catch(err) {
+    //         console.error("Error sending email", err);
+    //     }
+    // }
 
     async function verifyEmail(e){
         e.preventDefault();
@@ -69,7 +98,7 @@ function Otp() {
         <>
             <Header></Header>
             <section id="signup-box">
-                <h1>Verify Email</h1>
+                <h1>{label}</h1>
 
                 <form id="signup-form" onSubmit = {verifyEmail}>
 
@@ -85,7 +114,11 @@ function Otp() {
                     </Field>
 
                     <button type="submit" id="signup-btn">Verify</button>
+
                 </form>
+
+                {/* <button id="signup-btn" onClick = {reSendOtp}>Re-send Otp</button> */}
+
             </section>
             
             <section id="spacer"></section>
