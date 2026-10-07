@@ -22,6 +22,8 @@ const user = Router();
 /**
  * ===================
  * GET User Data API
+ * for Dashboard
+ * (WIP)
  * ===================
  */
 user.get("/user/profile", (req, res) => {
@@ -32,19 +34,28 @@ user.get("/user/profile", (req, res) => {
     })
 })
 
-// user.get("/user/data", (req, res) => {
-//     const u_email = req.body;
-//     const [matching_rows] = await connection.execute(
-//             "SELECT * FROM user_info WHERE u_email = ? LIMIT 1",
-//             [u_email]
-//     );
 
-//     res.json({
-//         status: 200,
-//         message: "Fetched user verification status successfully",
-//         data: 
-//     })
-// })
+/**
+ * ===================
+ * GET User Data API
+ * for Email Verification
+ * (WIP)
+ * ===================
+ */
+user.get("/user/login/data", async (req, res) => {
+    const u_email = req.body?.u_email;
+
+    const [rows] = await connection.execute(
+            "SELECT * FROM user_info WHERE u_email = ? LIMIT 1",
+            [u_email]
+    );
+
+    return res.json({
+        status: 200,
+        message: "Fetched user verification status successfully",
+        data: rows[0].u_is_verified
+    })
+})
 
 
 /**
@@ -121,7 +132,6 @@ user.post("/user/signup", async (req, res) => {
                 otp,
             ]
         );
-        
 
         // Complete and confirm the registration
         res.status(201).json({
@@ -142,7 +152,6 @@ user.post("/user/signup", async (req, res) => {
 
         console.log("Success");
 
-
     // Status 500 -> Error creating user
     } catch (err) {
         console.log(err.message);
@@ -153,12 +162,6 @@ user.post("/user/signup", async (req, res) => {
         });
     }
 });
-
-
-
-
-
-
 
 /**
  * =========================
@@ -264,10 +267,6 @@ user.post("/user/login", async (req, res) => {
         })
     }
 });
-
-
-
-
 
 /**
  * =======================

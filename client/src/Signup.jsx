@@ -14,7 +14,7 @@ function Signup() {
     // Define navigate
     const navigate = useNavigate();
 
-    // Set a state for the form
+    // Track values in the form
     const [form, setForm] = useState({
         firstName: "",
         lastName: "",
@@ -27,7 +27,7 @@ function Signup() {
     // Keep track of errors in the form
     const [errors, setErrors] = useState({});
 
-    // Validate the form's fields and return any errors
+    // Validate the form's fields and check for errors
     function validate() {
         const e = {};
         if (!form.firstName.trim()) {
@@ -57,8 +57,6 @@ function Signup() {
     function updateField(field, value) {
         setForm((prev) => ({...prev, [field]: value}));
     }
-
-    // Implement validate function here...
 
     // Submit user data to the server
     async function handleSubmit(e) {

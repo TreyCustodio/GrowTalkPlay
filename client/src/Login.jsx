@@ -4,22 +4,59 @@ import Header from "./Header.jsx";
 import Field from "./Field.jsx";
 
 function Login() {
-    const [enteredEmail, setEnteredEmail] = useState("");
-    const [enteredPassword, setEnteredPassword] = useState("");
+    // Use Navigate
     const navigate = useNavigate();
 
-    // Update changes to the input field
-    function handleInputChange(identifier, value) {
-        if (identifier === "email") setEnteredEmail(value);
-        else setEnteredPassword(value);
+    // Track values in the form
+    const [form, setForm] = useState({
+        email: "",
+        password: "",
+    });
+
+    // Track errors in the form
+    const [errors, setErrors] = useState({});
+
+    // Validate the form's fields and check for errors
+    function validate() {
+        const e = {};
+        if (!form.email.trim()) {
+            e.email = "Please enter your email";
+        } else if (!form.email.includes("@")) {
+            e.email = "Please enter a valid email with an '@' symbol";
+        }
+        if (!form.password.trim()) {
+            e.password = "Please enter your password";
+        }
+
+        return e;
     }
 
+    // Update changes to the input field
+    function updateField(field, value) {
+        setForm((prev) => ({...prev, [field]: value}));
+    }
+
+    /**
+     * Send a POST Request to the server
+     * and try to authenticate the user
+     * with the information they have provided.
+     */
     async function handleLogin(e) {
         // Prevent default clicking behavior
         e.preventDefault();
+
+        // Display any errors
+        const errs = validate();
+        setErrors(errs);
+
+        // Prevent login if there are any errors
+        if (Object.keys(errs).length > 0) {
+            return;
+        }
+
         try {
+            // (1) Send a login data via a POST request to the server
             console.log("logging in")
-            // Send a login data via a POST request to the server
             const response = await fetch('http://localhost:8080/user/login', {
                 method: 'POST',
 
@@ -29,77 +66,95 @@ function Login() {
                 
                 // The body contains the user's data
                 body: JSON.stringify({
-                    u_email: enteredEmail,
-                    u_password: enteredPassword,
+                    u_email: form.email.trim(),
+                    u_password: form.password.trim(),
                 })
             });
 
-            // Wait for the response and log it
+            // (2) Wait for the response and interpret it
             const result = await response.json().catch(() => ({}));
-            
+            console.log(result);
+
             // Blacklisted User!
             if (response.status === 403) {
-                console.log("Forbidden!");
+                console.log("You are banned! The ban hammer hath spoken!");
                 navigate("/unauthorized");
                 return;
             }
-
+            
+            // Login failed for some other reason
             else if (!response.ok) {
                 console.log("Login Failed.");
                 // setError(result?.message || "Login failed");
                 return;
             }
-            console.log(result);
 
-            // Check if the user is already verified by fetching their data
-            // const get_response = await fetch('http://localhost:8080/user/data', {
-            //     method: 'GET',
+            // (3) User exists and password matches!
+            // Now Check if the user is already verified by fetching their data
+            // Fixing this -> GET Requests cannot have a function body...
+            const data_response = await fetch('http://localhost:8080/user/data', {
+                method: 'GET',
 
-            //     headers: {
-            //         'Content-Type': 'application/json'
-            //     },
+                headers: {
+                    'Content-Type': 'application/json'
+                },
 
-            //     body: enteredEmail
-            // });
+                body: JSON.stringify({
+                    u_email: form.email.trim(),
+                })
+            });
+
+            const data_result = await data_response.json().catch(() => ({}));
+            console.log(data_result);
+
+            if (!data_response.ok) {
+                console.error("There was an error confirming the user's verification status", data_result.error);
+                return;
+            }
             
-            
-            localStorage.setItem("pendingOtpEmail", enteredEmail);
-            navigate("/2fa");
+            // (4) Route the user based on their verification status
+            if (data_result.data === 1){
+                navigate("/2fa");
+            }
+            else {
+                navigate("/verify-mail");
+            }
+            // localStorage.setItem("pendingOtpEmail", form.email);
         
         // Catch any errors and display them
         } catch (err) {
             console.log("Failed to fetch login data:", err.message);
-            // setError(err?.message || "Failed to fetch");
         }
     }
 
+
+    // === Return HTML Code ===
     return (
         <>
         <Header></Header>
         <section id="signup-box">
             <h1>User Login</h1>
 
-            <form id="signup-form">
+            <form id="signup-form" onSubmit={(e) => handleLogin(e)}>
 
-                <Field label="Email">
+                <Field label="Email" error = {errors.email}>
                     <input
-                        type="email"
-                        value={enteredEmail}
-                        onChange={(e) => handleInputChange("email", e.target.value)}
+                        value={form.email}
+                        onChange={(e) => updateField("email", e.target.value)}
                     />
                 </Field>
 
-                <Field label="Password">
+                <Field label="Password" error = {errors.password}>
                     <input
                         type="password"
-                        value={enteredPassword}
-                        onChange={(e) => handleInputChange("password", e.target.value)}
+                        value={form.password}
+                        onChange={(e) => updateField("password", e.target.value)}
                     />
                 </Field>
 
-                <button id="signup-btn" type="submit" onClick={(e) => handleLogin(e)}>Log in</button>
+                <button id="signup-btn" type="submit">Log in</button>
             </form>
-                <button id="signup-btn" type="submit" onClick={() => navigate("/dashboard")}>Dashboard</button>
+                {/* <button id="signup-btn" type="submit" onClick={() => navigate("/dashboard")}>Dashboard</button> */}
 
 
         </section>

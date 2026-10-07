@@ -5,15 +5,9 @@ import Field from "./Field.jsx";
 import "./Signup.css";
 
 function Otp({label}) {
-
+    // Define States
     const [otp, setOtp] = useState("");
     const [error, setError] = useState("");
-
-    // Loading state implemented but not used
-    const [loading, setLoading] = useState(false);
-
-
-    const navigate = useNavigate();
 
     // Grab the email stored in local storage
     const email = localStorage.getItem("pendingOtpEmail") || "";
@@ -48,7 +42,6 @@ function Otp({label}) {
     async function verifyEmail(e){
         e.preventDefault();
         console.log("Verifying email...");
-        setLoading(true);
         const cleanedOtp = otp.trim();
 
         try {
