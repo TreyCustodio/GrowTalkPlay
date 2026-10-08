@@ -44,6 +44,7 @@ user.get("/user/profile", (req, res) => {
  */
 user.get("/user/login/data", async (req, res) => {
     const u_email = req.body?.u_email;
+    console.log("Fetching email verification status for", u_email)
 
     const [rows] = await connection.execute(
             "SELECT * FROM user_info WHERE u_email = ? LIMIT 1",
@@ -220,8 +221,16 @@ user.post("/user/login", async (req, res) => {
                 message: "Invalid email or password",
                 data: null
             });
+        } else {
+            return res.status(200).json({
+                status: 200,
+                message: "Successful login. Sending over user verification status",
+                data: userData.u_is_verified
+            });
         }
 
+
+        /**
         // Remove the password from userData to avoid sending it back to the client
         const {u_password: _, ...safeUser } = userData;
         
@@ -257,6 +266,7 @@ user.post("/user/login", async (req, res) => {
             message: "A one-time password has been sent to your email. Please verify to complete login",
             email: u_email
         });
+        */
 
     } catch (err) {
         console.log(err.message);

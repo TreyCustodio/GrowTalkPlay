@@ -56,7 +56,7 @@ function Login() {
 
         try {
             // (1) Send a login data via a POST request to the server
-            console.log("logging in")
+            console.log("logging in");
             const response = await fetch('http://localhost:8080/user/login', {
                 method: 'POST',
 
@@ -90,34 +90,35 @@ function Login() {
             }
 
             // (3) User exists and password matches!
-            // Now Check if the user is already verified by fetching their data
-            // Fixing this -> GET Requests cannot have a function body...
-            const data_response = await fetch('http://localhost:8080/user/data', {
-                method: 'GET',
+            // (3a) Now Check if the user is already verified by fetching their data
+            // localStorage.setItem("current_email", form.email.trim())
+            // const data_response = await fetch('http://localhost:8080/user/login/data', {
+            //     method: 'GET',
 
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+            //     headers: {
+            //         'Content-Type': 'application/json'
+            //     },
 
-                body: JSON.stringify({
-                    u_email: form.email.trim(),
-                })
-            });
+            // });
+        
+            // const data_result = await data_response.json().catch(() => ({}));
+            // console.log(data_result);
 
-            const data_result = await data_response.json().catch(() => ({}));
-            console.log(data_result);
-
-            if (!data_response.ok) {
-                console.error("There was an error confirming the user's verification status", data_result.error);
-                return;
-            }
+            // if (!data_response.ok) {
+            //     console.error("There was an error confirming the user's verification status", data_result.error);
+            //     return;
+            // }
             
+
+            // (3b) Get the verified status form the resultant JSON data
+            const verified = result.data;
+
             // (4) Route the user based on their verification status
-            if (data_result.data === 1){
+            if (verified === 1){
                 navigate("/2fa");
             }
             else {
-                navigate("/verify-mail");
+                navigate("/verify-email");
             }
             // localStorage.setItem("pendingOtpEmail", form.email);
         
