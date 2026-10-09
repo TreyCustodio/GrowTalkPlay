@@ -87,7 +87,7 @@ function Signup() {
                 body: JSON.stringify({
                     u_first_name: form.firstName,
                     u_last_name: form.lastName,
-                    u_email: form.email.toLowerCase(),
+                    u_email: form.email.trim().toLowerCase(),
                     u_password: form.password,
                     u_is_verified: 0,
                 })
@@ -104,15 +104,34 @@ function Signup() {
                 setErrors(err);
             }
 
-            // Proceed to email verification :D
+            // Proceed to email verification
             else {
-                localStorage.setItem("pendingOtpEmail", form.email.toLowerCase());
+                localStorage.setItem("pendingOtpEmail", form.email.trim().toLowerCase());
+
+                
+                // Email Verification API Call
+                const response_email = await fetch('http://localhost:8080/api/otp/email', {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify({
+                        email: JSON.stringify(form.email.trim().toLowerCase())
+
+                    }),
+                });
+
+                const result_email = await response_email.json().catch(() => ({}));
+                console.log(result_email);
+                if (!response_email.ok) {
+                    console.log("Error sending Email Verification email...")
+                    return;
+                }
+                
                 navigate("/verify-email");
             }
-            
-
-            // Proceed to the OTP Verification Page
-
         
         // Catch any errors and display them
         } catch (error) {

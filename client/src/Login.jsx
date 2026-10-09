@@ -84,47 +84,76 @@ function Login() {
             
             // Login failed for some other reason
             else if (!response.ok) {
+                const errs = {};
+                errs.email = "Login failed"
+                errs.password = "Incorrect Email or Password";
+                setErrors(errs);
                 console.log("Login Failed.");
                 // setError(result?.message || "Login failed");
                 return;
             }
 
-            // (3) User exists and password matches!
-            // (3a) Now Check if the user is already verified by fetching their data
-            // localStorage.setItem("current_email", form.email.trim())
-            // const data_response = await fetch('http://localhost:8080/user/login/data', {
-            //     method: 'GET',
-
-            //     headers: {
-            //         'Content-Type': 'application/json'
-            //     },
-
-            // });
-        
-            // const data_result = await data_response.json().catch(() => ({}));
-            // console.log(data_result);
-
-            // if (!data_response.ok) {
-            //     console.error("There was an error confirming the user's verification status", data_result.error);
-            //     return;
-            // }
-            
-
-            // (3b) Get the verified status form the resultant JSON data
+            // (3) The user exists and password matches!
+            // Get the verified status form the resultant JSON data
             const verified = result.data;
 
             // (4) Route the user based on their verification status
+            // Store the email in localStorage
+            localStorage.setItem("pendingOtpEmail", form.email.trim().toLowerCase());
+            
             if (verified === 1){
+                // 2FA API Call
+                const response_2FA = await fetch('http://localhost:8080/api/otp/2fa', {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify({
+                        email: form.email.trim().toLowerCase()
+                    })
+                });
+
+                const result_2FA = await response_2FA.json().catch(() => ({}));
+                console.log(result_2FA);
+                if (!response_2FA.ok) {
+                    console.log("Error sending 2FA email...")
+                    return;
+                }
+
+                //  Navigate to the 2fa page
                 navigate("/2fa");
             }
             else {
+                // Email Verification API Call
+                const response_email = await fetch('http://localhost:8080/api/otp/email', {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify({
+                        email: JSON.stringify(form.email.trim().toLowerCase())
+
+                    }),
+                });
+
+                const result_email = await response_email.json().catch(() => ({}));
+                console.log(result_email);
+                if (!response_email.ok) {
+                    console.log("Error sending Email Verification email...")
+                    return;
+                }
+
+                // Navigate to the email verification page
                 navigate("/verify-email");
             }
-            // localStorage.setItem("pendingOtpEmail", form.email);
         
         // Catch any errors and display them
         } catch (err) {
-            console.log("Failed to fetch login data:", err.message);
+            console.log("Failed to log user in:", err.message);
         }
     }
 

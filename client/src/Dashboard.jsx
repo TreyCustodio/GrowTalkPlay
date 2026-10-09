@@ -42,8 +42,6 @@ function Dashboard() {
         fetchUserData();
     }, [navigate]);
 
-    
-
     // async function handleLogout() {
     //     try {
     //         console.log("Logging Out");
@@ -52,10 +50,9 @@ function Dashboard() {
     //     }
     // }
 
-    if (loading) return <p>Loading user...</p>;
+    // if (loading) return <p>Loading user...</p>;
 
-    if (!user) return null;
-
+    // if (!user) return null;
 
     return (
         <>
@@ -63,7 +60,7 @@ function Dashboard() {
         <h1>Dashboard Page</h1>
         <h2>User Info</h2>
         <div>
-            <strong>Email</strong> <span>{user.u_email}</span>
+            {/* <strong>Email</strong> <span>{user.u_email}</span> */}
         </div>
         </>
     );

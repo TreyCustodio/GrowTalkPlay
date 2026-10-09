@@ -5,9 +5,31 @@ import Field from "./Field.jsx";
 import "./Signup.css";
 
 function Otp({label}) {
+    // Use navigate
+    const navigate = useNavigate();
+
     // Define States
-    const [otp, setOtp] = useState("");
     const [error, setError] = useState("");
+
+    // Track values in the form
+    const [form, setForm] = useState({
+        otp: "",
+    });
+
+    function validate() {
+        const e = {};
+
+        if (!form.otp.trim()) {
+            e.otp = "Please enter the OTP you have received"
+        }
+
+        return e;
+    }
+
+    // Update changes to the input field
+    function updateField(field, value) {
+        setForm((prev) => ({...prev, [field]: value}));
+    }
 
     // Grab the email stored in local storage
     const email = localStorage.getItem("pendingOtpEmail") || "";
@@ -41,11 +63,16 @@ function Otp({label}) {
 
     async function verifyEmail(e){
         e.preventDefault();
+
+        // Display any errors
+        const err = validate();
+        setError(err);
+
         console.log("Verifying email...");
-        const cleanedOtp = otp.trim();
+        const cleanedOtp = form.otp.trim();
 
         try {
-            const response = await fetch('http://localhost:8080/user/verify-otp', {
+            const response = await fetch('http://localhost:8080/api/verify-otp', {
                 method: "POST",
 
                 headers: {"Content-Type": "application/json"},
@@ -73,18 +100,15 @@ function Otp({label}) {
             }
 
             // Email verified successfully
-            localStorage.setItem("loggedInUser", JSON.stringify(user));
-            // localStorage.removeItem("pendingOtpEmail");
             console.log("Successful verification and login");
+            localStorage.setItem("loggedInUser", JSON.stringify(user));
+            localStorage.removeItem("pendingOtpEmail");
             navigate("/dashboard");
 
 
         } catch (err) {
             setError(err?.message || "Unable to verify email");
-        } finally {
-            setLoading(false);
-        }
-
+        } 
     }
     
     return (
@@ -95,13 +119,13 @@ function Otp({label}) {
 
                 <form id="signup-form" onSubmit = {verifyEmail}>
 
-                    <Field label="One-time Passcode">
+                    <Field label="One-time Passcode" error = {error.otp}>
                         <input
                             type="text"
+                            value = {form.otp}
                             inputMode = "numeric"
                             maxLength = {6}
-                            value = {otp}
-                            onChange = {(e) => setOtp(e.target.value)}
+                            onChange = {(e) => updateField("otp", e.target.value)}
                             placeholder = "Input 6-digit OTP"
                         />
                     </Field>
