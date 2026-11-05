@@ -17,76 +17,119 @@ import { comparePassword, hashPassword } from "../utils/hash.js";
 import { sendEmail } from "../utils/email.js";
 import { generateOtp } from "../utils/generateOtp.js";
 
-const user_id = 45;
+import chalk from 'chalk';
 
-async function sendOtp(process, req, res) {
-    // Endpoint: /api/otp/
-    // Get the email from the request
-    const u_email = req.body?.email;
-    console.log("Obtaining user data for email:", u_email)
+/**
+ * Console Logging Functions using Chalk
+ */
+function logStart(message) {
+    console.log("\n=================================");
+    console.log(message + "\n");
+    console.log(chalk.green("=========== API START ==========="));
+}
 
-    // Get the user's row in the database
-    // const [rows] = await connection.execute(
-    //         "SELECT * FROM user_info WHERE u_email = ? LIMIT 1",
-    //         [u_email]
-    // );
+function logFail(message) {
+    console.log(chalk.red(message));
+    console.log(chalk.red("============ API END ============\n"));
+}
 
-    // DEBUG OP
-    const [rows] = await connection.execute(
-            "SELECT * FROM user_info WHERE u_id = ? LIMIT 1",
-            [user_id]
-    );
+function logSuccess(message) {
+    console.log(chalk.green(message));
+    console.log(chalk.green("============ API END ============\n"));
+}
 
-    console.log("Rows:", rows);
-
-    if (rows.length === 0) {
-        return res.json({
-        status: 404,
-        message: "User not found",
-        data: null
-        })
-    }
-
-    // Generate OTP and store it in the DB
-    const [otp, expiresAt] = generateOtp();
-    
-    await connection.execute(
-        `
-        UPDATE user_info
-        SET otp = ?, otp_expiration_date = ?
-        WHERE u_id = ?
-        `,
-        [otp, expiresAt, rows[0].u_id]
-    );
-
-    // Send the OTP via email
-    let subject = "";
-    if (process === "2fa") {
-        subject = "GrowTalkPlay Two-Factor Authentication OTP";
-    } else {
-        subject = "GrowTalkPlay Email Verification OTP"
-    }
-    const body = `
-        <h2>Login Verification</h2>
-        <p>Your OTP is:</p>
-        <h1 style="letter-spacing:2px;">${otp}</h1>
-        <p>This OTP will expire in 5 minutes.</p>
-    `;
-    
-    sendEmail(u_email, subject, body);
-
-    return res.status(200).json({
-        status: 200,
-        message: "A one-time password has been sent to your email. Please verify to complete login",
-        email: u_email
-    });
+function logGreen(message) {
+    console.log(chalk.green(message));
 }
 
 
+/**
+ * Generate and send a one-time passcode to the user
+ * @param {*} process specifies whether the user is verifying for '2FA' or for 'email' verification
+ * @param {*} req the JSON request
+ * @param {*} res the JSON response
+ * @returns JSON Status Response
+ */
+async function sendOtp(process, req, res) {
+    try{
+        // Get the email from the request
+        const u_email = req.body?.email;
 
+        // DEBUG: Test for failure response
+        // const u_email = res.body?.email;
+
+
+        // Create Otp and store this information in the DB
+        console.log("Generating Otp...")
+        const [otp, expiresAt] = generateOtp();
+        logGreen("Otp generated.\n")
+
+        console.log(`Storing Otp info into row with email key: ${u_email}...`)
+        const [otp_rows] = await connection.execute(
+            `UPDATE user_info
+            SET otp = ?,
+                otp_expiration_date = ?
+            WHERE u_email = ?`,
+            [   
+                otp,
+                expiresAt,
+                u_email
+            ]
+        );
+        logGreen("Successfully stored OTP info.\n")
+
+        // FAIL: User does not exist in DB
+        // if (otp_rows.length === 0) {
+        //     console.log(chalk.red(`\nFailed find user's email in the Database...`));
+        //     console.log(chalk.red("============ API END ============\n"));
+
+        //     return res.json({
+        //     status: 404,
+        //     message: "User not found",
+        //     data: null
+        //     })
+        // }
+
+        // Send the OTP via email
+        console.log("Sending email with Otp...")
+        let subject = "";
+        if (process === "2fa") {
+            subject = "GrowTalkPlay Two-Factor Authentication OTP";
+        } else {
+            subject = "GrowTalkPlay Email Verification OTP"
+        }
+
+        const body = `
+            <h2>Login Verification</h2>
+            <p>Your OTP is:</p>
+            <h1 style="letter-spacing:2px;">${otp}</h1>
+            <p>This OTP will expire in 5 minutes.</p>
+        `;
+        
+        sendEmail(u_email, subject, body);
+        
+        // SUCCESS!
+        console.log(chalk.green("\nSuccessfully sent One-time Passcode to the user's email!"));
+        console.log(chalk.green("============ API END ============\n"));
+        return res.status(200).json({
+            status: 200,
+            message: "A one-time password has been sent to your email. Please verify to complete login",
+            email: u_email
+        });
+    
+    // FAIL...
+    } catch (err){
+        console.log(chalk.red(`\nFailed to execute sendOtp() function...\nError: ${err.message}`));
+        console.log(chalk.red("============ API END ============\n"));
+
+        return res.status(500).json({
+            status: 500,
+            message: "Server failed to send one-time password to the user's email",
+        });
+    }
+}
 
 const user = Router();
-
 /**
  * ===================
  * GET User Data API
@@ -94,12 +137,26 @@ const user = Router();
  * (WIP)
  * ===================
  */
-user.get("/user/profile", (req, res) => {
-    res.json({
-        status: 500,
-        message: "Unable to fetch user data",
-        data: null
-    })
+user.get("/api/user/profile", (req, res) => {
+    logStart("User Profile GET Received.\nExecuting User Profile API Protocol...");
+    try {
+        console.log("Checking session authentication data...");
+        console.log(req.session.isAuthenticated);
+        logSuccess("Successfully fetched user!");
+        return res.status(200).json({
+            status: 200,
+            message: "Successfully fetched user data",
+            data: req.session.user
+        })
+
+    } catch (err) {
+        logFail(`Failed to fetch user.\n${err.stack}`);
+        return res.json({
+            status: 500,
+            message: "Unable to fetch user data",
+            data: null
+        })
+    }
 })
 
 
@@ -110,7 +167,8 @@ user.get("/user/profile", (req, res) => {
  * Email Verification
  * ===================
  */
-user.post("/api/otp/email", async (req, res) => {
+user.post("/api/user/otp/email", async (req, res) => {
+    logStart("Email OTP POST Received.\nExecuting Email OTP API Protocol...");
     sendOtp("email", req, res);
 })
 
@@ -121,7 +179,8 @@ user.post("/api/otp/email", async (req, res) => {
  * 2FA
  * ===================
  */
-user.post("/api/otp/2fa", async (req, res) => {
+user.post("/api/user/otp/2fa", async (req, res) => {
+    logStart("2FA OTP POST Received.\nExecuting 2FA OTP API Protocol...");
     sendOtp("2fa", req, res);
 })
 
@@ -132,78 +191,98 @@ user.post("/api/otp/2fa", async (req, res) => {
  * OTP POST API
  * =======================
  */
-user.post('/api/verify-otp', async (req, res) => {
-    console.log("Received POST Request for OTP...");
+user.post('/api/user/verify-otp', async (req, res) => {
+    logStart("Verify-otp POST Received.\nExecuting Verify-otp API Protocol...")
 
     try {
-        // Obtain and display the email and otp
+        // Obtain and display the email and otp from the request body
+        console.log("Extracting user's", chalk.yellow("email"), "and", chalk.yellow("inputted Otp"), "from request body...")
         const {email, otp} = req.body || {};
-        console.log("Email and Otp:", email, otp);
 
         // Ensure the requried info is present
         if (!email || !otp) {
-            console.log("No email");
-            return res.status(400).json({
-                status: 400,
-                message: "Email and OTP are required",
+            logFail("Verification failed due to missing fields...")
+            return res.status(401).json({
+                status: 401,
+                message: "Please enter your one-time passcode",
                 data: null,
             });
         }
+        logGreen("Successfully extracted the following data from request body:");
+        console.log(chalk.yellow(`User Email:`), chalk.green(`${email}`), chalk.yellow(`\nInputted OTP:`), chalk.green(`${otp}\n`));
 
         // Get the necessary rows from the DB by email
+        console.log("Querying database for user data...")
         const [rows] = await connection.execute(
-            `SELECT otp, otp_expiration_date FROM user_info WHERE u_id = ? LIMIT 1`,
-            [user_id]
+            `SELECT otp, otp_expiration_date FROM user_info WHERE u_email = ? LIMIT 1`,
+            [email]
         )
         
         // Fail if no rows match the query
         if (rows.length === 0) {
-            console.log("No match in DB");
-            return res.status(400).json({
-                status: 400,
-                message: "OTP not found. Please request again.",
+            logFail("Failed verification due to user email fetching no results in Database.");
+            return res.status(404).json({
+                status: 404,
+                message: "User not found...",
                 data: null,
             });
         }
-        
-        const record = rows[0];
-        const expiresAt = new Date(record.expires_at);
+        logGreen("User found.\n");
 
         // Check the OTP expiration date
+        console.log("Fetching user's OTP information...")
+        const record = rows[0];
+        const expiresAt = new Date(record.otp_expiration_date);
+        logGreen("Data found.\n");
+        
+        console.log("Checking OTP expiration date...");
         if (Date.now() > expiresAt.getTime()) {
-            console.log("Expired OTP");
-            // Remove the email from the OTP DB
-            await connection.execute(`DELETE FROM email_otp WHERE email = ?`, [email]);
+            logFail("Verification failed due to the user having an expired OTP...");
             return res.status(400).json({
                 status: 400,
-                message: "OTP expired. Please request again.",
+                message: "Your one-time passcode has expired. Please click the \'Re-send Passcode\` button to request a new code.",
                 data: null,
             });
         }
+        logGreen("OTP still valid.\n")
         
         // Check that the OTP input matches the actual OTP
+        console.log("Checking if the entered OTP matches the actual OTP stored in the DB...")
         if (record.otp !== otp) {
-            console.log("Incorrect OTP");
-            return res.status(400).json({
-                status: 400,
+            logFail("Verification failed due to the user entering an invalid OTP...");
+            return res.status(401).json({
+                status: 401,
                 message: "Invalid OTP.",
                 data: null,
             });
         }
 
         // OTP is correct, so delete it from the data and authenticate the user
-        await connection.execute(`DELETE FROM email_otp WHERE email = ?`, [email]);
+        logGreen("Successful OTP Verification!\n");
+        console.log("Updating", chalk.yellow("u_is_verified"), "to 1 and removing otp data from the database...");
+        await connection.execute(
+            `UPDATE user_info
+            SET otp = null,
+                otp_expiration_date = null,
+                u_is_verified = ?
+            WHERE u_email = ?`,
+            [
+                1,
+                email
+            ]
+        );
+        logGreen("Successfully updated user_info!\n");
 
         // Fetch the user from the DB
-        const [userRows] = await connection.execute(
-            "SELECT * FROM user_info WHERE u_email = ? LIMIT 1",
-            [email]
-        );
+        // const [userRows] = await connection.execute(
+        //     "SELECT * FROM user_info WHERE u_email = ? LIMIT 1",
+        //     [email]
+        // );
 
-        const userRecord = userRows[0];
+        // const userRecord = userRows[0];
 
         // Return the safeUser (no password)
-        const { u_password: _, ...safeUser } = userRecord;
+        const { u_password: _, ...safeUser } = record;
         
         // Create session after successful OTP verification
         // req.session.user = {
@@ -221,6 +300,7 @@ user.post('/api/verify-otp', async (req, res) => {
         // console.log(req.session.isAuthenticated)
 
         // Return the ok message
+        logSuccess("One-time passcode successfully verified!\nProceed to user dashboard!");
         return res.status(200).json({
             status: 200,
             message: "OTP verified. Login complete.",
@@ -229,7 +309,11 @@ user.post('/api/verify-otp', async (req, res) => {
         });
 
     } catch (err) {
-        console.err("Failed verifying otp", err)
+        logFail(`Failed verifying otp...\n${err.stack}`)
+        return res.status(500).json({
+            status: 500,
+            message: "Failed to verify user..."
+        })
     }
 
     // console.log(req.body);
@@ -243,8 +327,9 @@ user.post('/api/verify-otp', async (req, res) => {
  * Create a new user
  * =====================
  */
-user.post("/user/signup", async (req, res) => {
-    console.log("Signup POST Received...");
+user.post("/api/user/signup", async (req, res) => {
+    logStart("Signup POST Received.\nExecuting Signup API Protocol...");
+    console.log("Confirming all necessary fields exist...")
     try {
         const {
             u_first_name,
@@ -265,27 +350,34 @@ user.post("/user/signup", async (req, res) => {
         }
         
         // Compare the user's email to the DB
+        console.log("Checking if user already exists...")
         const [matching_rows] = await connection.execute(
             "SELECT * FROM user_info WHERE u_email = ? LIMIT 1",
             [u_email]
         );
 
+        // Email already registered
         if (matching_rows.length > 0) {
-            console.log("Error: Found existing user");
+            console.log(chalk.red("\nError: Found existing user in database:"));
+            console.log(matching_rows);
             res.status(400).json({
                 status: 400,
                 message: "A user with the same email already exists",
                 data: null
             });
-
+            console.log(chalk.red("============ API END ============\n"));
             return;
         }
+        console.log("No such existing user.")
         
         // Hash the password immediately
+        console.log("Hasing Password...")
         const hashedPassword = hashPassword(u_password);
 
-        // Insert the user into the database by performing Queries
-        const [info_rows] = await connection.execute(
+        // ====== User Registration ====
+        // (1) Insert the user into the mySQL DB
+        console.log("Inserting user into database...")
+        const [user_info] = await connection.execute(
             `INSERT INTO user_info
             (u_first_name, u_last_name, u_email, u_password, u_is_verified, account_creation)
             VALUES (?, ?, ?, ?, ?, CURRENT_DATE())`,
@@ -298,25 +390,15 @@ user.post("/user/signup", async (req, res) => {
             ]
         );
 
-        // Create Otp and insert relevant information into the table
-        const [otp, expiresAt] = generateOtp();
+        // Get the new user's primary key (u_id)
+        const user_id = user_info.insertId;
 
-        const [otp_rows] = await connection.execute(
-            `INSERT INTO email_otp
-            (email, expires_at, otp)
-            VALUES (?, ?, ?)`,
-            [   
-                u_email,
-                expiresAt,
-                otp,
-            ]
-        );
-
+        console.log("Sending JSON 201 Response...")
         // Complete and confirm the registration
         res.status(201).json({
             status: 201,
             message: "User created successfully",
-            data: { insertId: info_rows.insertId }
+            data: { insertId: user_id }
         });
 
         // Create a session for the user
@@ -328,17 +410,31 @@ user.post("/user/signup", async (req, res) => {
         //     u_is_admin: userData.u_is_admin,
         //     u_is_verified: userData.u_is_verified,
         // };
+        console.log(chalk.green("\nSuccessfully signed the user up!\nProceed to OTP verification!"));
+        console.log(chalk.green("============ API END ============\n"));
 
-        console.log("Success");
 
     // Status 500 -> Error creating user
     } catch (err) {
-        console.log(err.message);
+        console.log("\nSending JSON 500 Response with message: ", err.message);
         res.status(500).json({
         status: 500,
         message: err.message,
         data: null
         });
+        console.log(chalk.red("\nFailed signing the user up...\nSee error message for details:"));
+        console.log(chalk.red("============ API END ============\n"));
+
+
+
+        // Delete the user from the table if they exist
+        // Unable to get this to work due to u_email's scope...
+        // console.log(`Removing user information from DB using email: ${u_email}...`)
+        // const [existing_data] = await connection.execute(
+        // `DELETE FROM user_info
+        // WHERE u_email = ?`,
+        // u_email
+        // );
     }
 });
 
@@ -349,23 +445,27 @@ user.post("/user/signup", async (req, res) => {
  * =========================
  */
 
-user.post("/user/login", async (req, res) => {
-    console.log("Received POST Request for Login");
+user.post("/api/user/login", async (req, res) => {
+    logStart("Login POST Received.\nExecuting Login API Protocol...");
     try {
         // Grab the email and password from the request body
+        console.log("Obtaining user's", chalk.yellow("email"), "and", chalk.yellow("password"), "from the request body...");
         const {u_email, u_password} = req.body || {}
 
         // Confirm the required fields are present
+        console.log("Confirming the fields above are present...")
         if (!u_email || !u_password) {
-            console.log("Error");
+            logFail("Failed login due to missing fields...");
             return res.status(400).json({
                 status: 400,
                 message: "Email and password are required for login",
                 data: null
             });
         }
+        logGreen("All necessary fields are present.\n");
 
         // Query the user database by email
+        console.log("Finding the user's row in the database...");
         const [rows] = await connection.execute(
             "SELECT * FROM user_info WHERE u_email = ? LIMIT 1",
             [u_email]
@@ -373,18 +473,21 @@ user.post("/user/login", async (req, res) => {
 
         // Return an error if we find no rows
         if (rows.length === 0) {
+            logFail("Unable to find the user's email in the database...");
             return res.status(401).json({
                 status: 401,
                 message: "Invalid email or password",
                 data: null
             });
         }
+        logGreen("Found user.\n");
 
         // Get the user data
         const userData = rows[0];
         
         // Check if the user is blacklisted
         if (userData.blacklisted) {
+            logFail("Blacklisted user detected...")
             return res.status(403).json({
                 status: 403,
                 message: "Blacklisted user",
@@ -393,13 +496,16 @@ user.post("/user/login", async (req, res) => {
         }
 
         // Compare the password in the database to the provided password
+        console.log("Comparing inputted password to stored password inside the Database...")
         if (!comparePassword(u_password, userData.u_password)) {
+            logFail("Failed to log the user in due to an invalid password.")
             return res.status(401).json({
                 status: 401,
                 message: "Invalid email or password",
                 data: null
             });
         } else {
+            logSuccess("Successful user login!")
             return res.status(200).json({
                 status: 200,
                 message: "Successful login. Sending over user verification status",
@@ -407,11 +513,8 @@ user.post("/user/login", async (req, res) => {
             });
         }
 
-
-        
-
     } catch (err) {
-        console.log(err.message);
+        logFail(`Failed logging the user in.\nError: ${err.message}`);
         return res.status(500).json({
             status: 500,
             message: err.message,

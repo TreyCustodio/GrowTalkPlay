@@ -62,13 +62,13 @@
 ##  API Calls and Endpoints
 | Method        | Endpoint                      | Purpose                                                       |
 | ---           | ---                           | ---:                                                          |
-| POST          | /api/otp/email                | Send the 'verify email' OTP to the user's email               |
-| POST          | /api/otp/2fa                  | Send the 'two-factor authentication' OTP to the user's email  |
-| POST          | /user/verify-otp              | Confirm the entered OTP is correct                            |
-| POST          | /user/signup                  | Register a new user   |
-| POST          | /user/login                   | Log the user in       |
+| POST          | /api/user/otp/email                | Send the 'verify email' OTP to the user's email               |
+| POST          | /api/user/otp/2fa                  | Send the 'two-factor authentication' OTP to the user's email  |
+| POST          | /api/user/verify-otp              | Confirm the entered OTP is correct                            |
+| POST          | /api/user/signup                  | Register a new user   |
+| POST          | /api/user/login                   | Log the user in       |
 |               |                               |                       |
-| GET           | /user/profile                 | Fetch the user's data |
+| GET           | /api/user/profile                 | Fetch the user's data |
 
 ## Known Issues and Bugs
 ### Two-Factor Authentication and Email Verification

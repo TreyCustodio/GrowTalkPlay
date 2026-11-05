@@ -9,6 +9,7 @@ import TwoFactor from './TwoFactor.jsx';
 import VerifyEmail from './VerifyEmail.jsx';
 
 
+
 import './App.css'
 
 /**
@@ -29,7 +30,6 @@ function App() {
           <Route path="/login" element = {<Login />} />
           <Route path="/dashboard" element = {<Dashboard />} />
           <Route path="/unauthorized" element = {<Unauthorized />} />
-
         </Routes>
       </BrowserRouter>
     </>

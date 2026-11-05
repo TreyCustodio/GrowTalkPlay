@@ -74,9 +74,8 @@ function Signup() {
         
 
         try {
-            console.log("submit")
             // Send a POST Request to the server
-            const response = await fetch('http://localhost:8080/user/signup', {
+            const response = await fetch('http://localhost:8080/api/user/signup', {
                 method: 'POST',
 
                 headers: {
@@ -95,22 +94,31 @@ function Signup() {
 
             // Wait for the response and log it
             const result = await response.json();
-            console.log(result);
-
-
+            
+            // Evaluate the error
             if (!response.ok) {
-                console.log("Email already exists");
-                const err = {email : "A user with this email already exists"};
-                setErrors(err);
+                if (response.status === 400) {
+                    // Email already exists
+                    const err = {email : "A user with this email already exists. Please use another email or log in with your existing account."};
+                    setErrors(err);
+
+                } else if (response.status === 500) {
+                    // Other Error
+                    // Could display this error on another field
+                    const err = {confirmPassword : "There was an error creating your account. Please try again."};
+                    setErrors(err);
+                }
             }
 
+            // User Created Successfully! 
             // Proceed to email verification
             else {
+                console.log("User successfully registered! JSON:", result, "\n");
                 localStorage.setItem("pendingOtpEmail", form.email.trim().toLowerCase());
+                localStorage.setItem("verificationStatus", 0);
 
-                
                 // Email Verification API Call
-                const response_email = await fetch('http://localhost:8080/api/otp/email', {
+                const response_email = await fetch('http://localhost:8080/api/user/otp/email', {
                     method: 'POST',
 
                     headers: {
@@ -118,19 +126,21 @@ function Signup() {
                     },
 
                     body: JSON.stringify({
-                        email: JSON.stringify(form.email.trim().toLowerCase())
-
+                        email: form.email.trim().toLowerCase()
                     }),
                 });
-
-                const result_email = await response_email.json().catch(() => ({}));
-                console.log(result_email);
-                if (!response_email.ok) {
-                    console.log("Error sending Email Verification email...")
-                    return;
-                }
                 
-                navigate("/verify-email");
+                // Await the response and update the form based on any possible errors
+                const result_email = await response_email.json().catch(() => ({}));
+                if (!response_email.ok) {
+                    console.log("Error sending one-time passcode to the user's email. JSON:", result_email);
+                    const err = {confirmPassword : "You have been registered, but we were unable to send a verification passcode to your email due to an internal server error. Please try logging in again later..."};
+                    setErrors(err)
+                    return;
+                } else {
+                    console.log("Successfully sent one-time passcode to the user's email! JSON:", result_email);
+                    navigate("/verify-email");
+                }
             }
         
         // Catch any errors and display them

@@ -56,8 +56,7 @@ function Login() {
 
         try {
             // (1) Send a login data via a POST request to the server
-            console.log("logging in");
-            const response = await fetch('http://localhost:8080/user/login', {
+            const response = await fetch('http://localhost:8080/api/user/login', {
                 method: 'POST',
 
                 headers: {
@@ -73,27 +72,32 @@ function Login() {
 
             // (2) Wait for the response and interpret it
             const result = await response.json().catch(() => ({}));
-            console.log(result);
 
             // Blacklisted User!
             if (response.status === 403) {
-                console.log("You are banned! The ban hammer hath spoken!");
+                console.log("You are banned! The ban hammer hath spoken! JSON:", result);
                 navigate("/unauthorized");
                 return;
             }
             
             // Login failed for some other reason
             else if (!response.ok) {
+                // Set the errors in the form
                 const errs = {};
                 errs.email = "Login failed"
                 errs.password = "Incorrect Email or Password";
                 setErrors(errs);
-                console.log("Login Failed.");
+
+                // Log the error to the console
+                console.log("Login Failed. JSON:", result);
                 // setError(result?.message || "Login failed");
                 return;
             }
 
             // (3) The user exists and password matches!
+            console.log("Succesful login attempt! JSON:", result);
+            localStorage.setItem("pendingOtpEmail", form.email.trim().toLowerCase());
+
             // Get the verified status form the resultant JSON data
             const verified = result.data;
 
@@ -102,8 +106,10 @@ function Login() {
             localStorage.setItem("pendingOtpEmail", form.email.trim().toLowerCase());
             
             if (verified === 1){
+                localStorage.setItem("verificationStatus", 1);
+
                 // 2FA API Call
-                const response_2FA = await fetch('http://localhost:8080/api/otp/2fa', {
+                const response_2FA = await fetch('http://localhost:8080/api/user/otp/2fa', {
                     method: 'POST',
 
                     headers: {
@@ -115,19 +121,30 @@ function Login() {
                     })
                 });
 
+                
+
+                // Await the response and update the form based on any possible errors
                 const result_2FA = await response_2FA.json().catch(() => ({}));
-                console.log(result_2FA);
                 if (!response_2FA.ok) {
-                    console.log("Error sending 2FA email...")
+                    console.log("Error sending two-factor authentication email to the user. JSON:", result_2FA);
+                    const err = {password : "We were unable to send a verification passcode to your email due to an internal server error. Please try logging in again later..."};
+                    setErrors(err);
                     return;
+                } else {
+                    console.log("Successfully sent one-time passcode to the user's email! JSON:", result_2FA);
+                    //  Navigate to the 2fa page
+                    navigate("/2fa");
                 }
 
-                //  Navigate to the 2fa page
-                navigate("/2fa");
+
+                
             }
             else {
+                localStorage.setItem("verificationStatus", 0);
+
+                // Same code as in Signup.jsx -> Should make this into its own component
                 // Email Verification API Call
-                const response_email = await fetch('http://localhost:8080/api/otp/email', {
+                const response_email = await fetch('http://localhost:8080/api/user/otp/email', {
                     method: 'POST',
 
                     headers: {
@@ -135,20 +152,22 @@ function Login() {
                     },
 
                     body: JSON.stringify({
-                        email: JSON.stringify(form.email.trim().toLowerCase())
-
+                        email: form.email.trim().toLowerCase()
                     }),
                 });
-
+                
+                // Await the response and update the form based on any possible errors
+                // Different from Signup.jsx due to having different fields
                 const result_email = await response_email.json().catch(() => ({}));
-                console.log(result_email);
                 if (!response_email.ok) {
-                    console.log("Error sending Email Verification email...")
+                    console.log("Error sending one-time passcode to the user's email. JSON:", result_email);
+                    const err = {password : "We were unable to send a verification passcode to your email due to an internal server error. Please try logging in again later..."};
+                    setErrors(err);
                     return;
+                } else {
+                    console.log("Successfully sent one-time passcode to the user's email! JSON:", result_email);
+                    navigate("/verify-email");
                 }
-
-                // Navigate to the email verification page
-                navigate("/verify-email");
             }
         
         // Catch any errors and display them

@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { createTransport } from "nodemailer";
+import chalk from 'chalk';
 
 /**
 * Sends an email using SMTP (Gmail in this case)
@@ -35,7 +36,7 @@ export function sendEmail(email, mailSubject, body) {
         if (err) {
             console.error("Error in sending email:", err)
         } else {
-            console.log("Email has been sent successfully");    // Log success
+            console.log(chalk.green(`Email successfully sent to ${email}.`));    // Log success
         }
     });
 }

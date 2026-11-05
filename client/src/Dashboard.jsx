@@ -12,7 +12,7 @@ function Dashboard() {
         async function fetchUserData() {
             try {
                 // Send a GET request to the server
-                const response = await fetch("http://localhost:8080/user/profile",
+                const response = await fetch("http://localhost:8080/api/user/profile",
                     {
                         method: "GET",
                         credentials: "include"

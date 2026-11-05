@@ -33,6 +33,7 @@ function Otp({label}) {
 
     // Grab the email stored in local storage
     const email = localStorage.getItem("pendingOtpEmail") || "";
+    const is_verified = localStorage.getItem("verificationStatus") || 0;
 
     // async function reSendOtp(e) {
     //     e.preventDefault();
@@ -68,11 +69,11 @@ function Otp({label}) {
         const err = validate();
         setError(err);
 
-        console.log("Verifying email...");
         const cleanedOtp = form.otp.trim();
 
         try {
-            const response = await fetch('http://localhost:8080/api/verify-otp', {
+            // Send a POST Request to origin api/user/verify-otp
+            const response = await fetch('http://localhost:8080/api/user/verify-otp', {
                 method: "POST",
 
                 headers: {"Content-Type": "application/json"},
@@ -82,25 +83,24 @@ function Otp({label}) {
                     otp: cleanedOtp,
                 }),
             });
-            console.log("POST Request Sent");
-
             const json = await response.json().catch(() => ({}));
             
             // Confirm that the response is good
             if (!response.ok) {
-                setError(json?.message || "Failed verifying OTP");
+                setError({otp: json?.message || "Failed verifying OTP"});
+                console.log("Email verification failed. JSON:", json);
                 return;
             }
 
             // Get the user
             const user = json?.data ?? null;
             if (!user) {
-                setError("Failed to obtain user data.");
+                setError({otp: "Failed to obtain user data."});
                 return;
             }
 
             // Email verified successfully
-            console.log("Successful verification and login");
+            console.log("Successful verification and login for User: ", user);
             localStorage.setItem("loggedInUser", JSON.stringify(user));
             localStorage.removeItem("pendingOtpEmail");
             navigate("/dashboard");
@@ -109,6 +109,49 @@ function Otp({label}) {
         } catch (err) {
             setError(err?.message || "Unable to verify email");
         } 
+    }
+
+    async function sendOtp(e) {
+        e.preventDefault();
+
+        try {
+            // Email Verification API Call
+            let origin;
+
+            if (is_verified === 0) {
+                origin = 'http://localhost:8080/api/user/otp/email';
+            } else {
+                origin = 'http://localhost:8080/api/user/otp/2fa'
+            }
+            console.log("Origin:", origin);
+            const response_email = await fetch(origin, {
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify({
+                    email: email
+                }),
+            });
+
+            // Await the server's response
+            const result_email = await response_email.json().catch(() => ({}));
+            if (!response_email.ok) {
+                    console.log("Error sending one-time passcode to the user's email. JSON:", result_email);
+                    const err = {otp: "We were unable to send a verification passcode to your email due to an internal server error. Please try logging in again later..."};
+                    setError(err);
+                    return;
+            } else {
+                console.log("Successfully sent one-time passcode to the user's email! JSON:", result_email);
+                const err = {otp: "Your one-time passcode has successfully been sent to your email. Please check your email."};
+                setError(err);
+            }
+
+        } catch (err) {
+            console.log("Failed to re-send one-time passcode:", err.message);
+        }
     }
     
     return (
@@ -130,7 +173,9 @@ function Otp({label}) {
                         />
                     </Field>
 
-                    <button type="submit" id="signup-btn">Verify</button>
+                    <button type="submit" id="signup-btn">Verify</button><br></br>
+                    <button id="signup-btn" onClick={sendOtp}>Re-send Passcode</button>
+
 
                 </form>
 
