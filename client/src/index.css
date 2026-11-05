@@ -30,12 +30,18 @@
   /* GTP Buttons **/
   --login-button: rgba(0,200,0,0.8);
   --border-login: rgba(200, 255, 200, 1.0);
+  --gtp-button: rgba(0,200,0,0.8);
+
 
   /* GTP UI **/
   --title-color: rgb(0,200,0,1.0);
   --title-shadow: rgb(0,80,0,1.0);
   --title-shadow-a: rgb(0,80,0,0.4);
   --title-background: rgba(170, 225, 170, 1.0);
+  --header-bg: rgba(170, 225, 170, 0.4);
+  --header-bg2: rgba(170, 225, 170, 0.01);
+
+
   --border-gtp: rgb(50,100,50,0.2);
   --greyL: rgb(120,120,120,1.0);
 

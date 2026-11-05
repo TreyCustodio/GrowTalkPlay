@@ -75,13 +75,16 @@ function Signup() {
 
         try {
             // Send a POST Request to the server
-            const response = await fetch('http://localhost:8080/api/user/signup', {
+            const response = await fetch(import.meta.env.VITE_API_KEY + 'api/user/signup', {
                 method: 'POST',
 
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 
+                credentials: "include",
+
+
                 // The body contains the user's data
                 body: JSON.stringify({
                     u_first_name: form.firstName,
@@ -118,12 +121,14 @@ function Signup() {
                 localStorage.setItem("verificationStatus", 0);
 
                 // Email Verification API Call
-                const response_email = await fetch('http://localhost:8080/api/user/otp/email', {
+                const response_email = await fetch(import.meta.env.VITE_API_KEY + 'api/user/otp/email', {
                     method: 'POST',
 
                     headers: {
                         'Content-Type': 'application/json'
                     },
+
+                    credentials: "include",
 
                     body: JSON.stringify({
                         email: form.email.trim().toLowerCase()

@@ -1,6 +1,6 @@
 import {useNavigate} from "react-router-dom";
 import {useState, useEffect} from "react";
-import Header from "./Header";
+import Header2 from "./Header2";
 
 function Dashboard() {
     const navigate = useNavigate();
@@ -12,7 +12,7 @@ function Dashboard() {
         async function fetchUserData() {
             try {
                 // Send a GET request to the server
-                const response = await fetch("http://localhost:8080/api/user/profile",
+                const response = await fetch(import.meta.env.VITE_API_KEY + 'api/user/profile',
                     {
                         method: "GET",
                         credentials: "include"
@@ -20,13 +20,15 @@ function Dashboard() {
                 );
 
                 if (!response.ok) {
-                    // Navigate back to login and replace the browser history
+                    // Navigate back to login and replace 
+                    // the browser history
                     navigate("/login", {replace: true});
                     return;
                 }
                 
                 // Receive the user's JSON data from the server
                 const data = await response.json();
+                console.log("User data:", data.data);
                 setUser(data.data);
             
             // Catch any errors and safely navigate back to login
@@ -40,28 +42,64 @@ function Dashboard() {
             }
         }
         fetchUserData();
+
     }, [navigate]);
 
-    // async function handleLogout() {
-    //     try {
-    //         console.log("Logging Out");
-    //     } catch(error) {
-    //         console.error("Logging out failed:", error.message);
-    //     }
-    // }
+    async function handleLogout() {
+        console.log("Logging Out");
+        try {
+            await fetch(import.meta.env.VITE_API_KEY + "api/user/logout", {
+                method: "POST",
+                credentials: "include",
+            });
 
-    // if (loading) return <p>Loading user...</p>;
+            navigate("/login", { replace: true });
+        } catch(error) {
+            console.error("Logging out failed:", error.message);
+        }
+    }
 
-    // if (!user) return null;
+    if (loading) return <p>Loading user data...</p>;
+
+    if (!user) return null;
 
     return (
         <>
-        <Header></Header>
-        <h1>Dashboard Page</h1>
-        <h2>User Info</h2>
-        <div>
-            {/* <strong>Email</strong> <span>{user.u_email}</span> */}
-        </div>
+        <Header2></Header2>
+        <h2><strong>Welcome, </strong> <span>{user.u_first_name}</span>!</h2>
+        
+        <section id = "welcome">
+            <div>
+                <text>
+                Ready to grow today?<br></br>
+                Let's get started with an activity!
+                </text>
+            </div>
+        </section>
+
+        <section id = "dashboardMain">
+            <button onClick={() => navigate("/login")}>Daily Activity</button>
+            <button onClick={() => navigate("/signup")}>Journal</button>
+        </section>
+
+        <section id = "userInfo">
+            <h2>Your Info</h2>
+            <div>
+                <text>Name: {user.u_first_name} {user.u_last_name}</text>
+            </div>
+
+            <div>
+                <text>Email: {user.u_email}</text>
+            </div>
+
+            <div>
+                <text>Id Number: {user.u_id}</text>
+            </div>
+        </section>
+
+        <section id = "dashboardMain">
+            <button onClick={handleLogout}>Log Out</button>
+        </section>
         </>
     );
 }

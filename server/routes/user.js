@@ -42,7 +42,6 @@ function logGreen(message) {
     console.log(chalk.green(message));
 }
 
-
 /**
  * Generate and send a one-time passcode to the user
  * @param {*} process specifies whether the user is verifying for '2FA' or for 'email' verification
@@ -134,30 +133,29 @@ const user = Router();
  * ===================
  * GET User Data API
  * for Dashboard
- * (WIP)
  * ===================
  */
 user.get("/api/user/profile", (req, res) => {
     logStart("User Profile GET Received.\nExecuting User Profile API Protocol...");
-    try {
-        console.log("Checking session authentication data...");
-        console.log(req.session.isAuthenticated);
-        logSuccess("Successfully fetched user!");
-        return res.status(200).json({
-            status: 200,
-            message: "Successfully fetched user data",
-            data: req.session.user
-        })
-
-    } catch (err) {
-        logFail(`Failed to fetch user.\n${err.stack}`);
-        return res.json({
-            status: 500,
-            message: "Unable to fetch user data",
+    console.log("Checking session authentication data...");
+    console.log(chalk.yellow("Session:"), req.session);
+    console.log(chalk.yellow("User:"), req.session.user);
+    console.log(chalk.yellow("Authentication status:"), req.session.isAuthenticated);
+    if (!req.session || !req.session.isAuthenticated) {
+        logFail("User is unauthorized.");
+        return res.status(401).json({
+            status: 401,
+            message: "Unauthorized",
             data: null
-        })
+        });
     }
-})
+    logSuccess("Successfully fetched user!");
+    return res.status(200).json({
+        status: 200,
+        message: "Successfully fetched user data",
+        data: req.session.user
+    })
+});
 
 
 
@@ -274,30 +272,31 @@ user.post('/api/user/verify-otp', async (req, res) => {
         logGreen("Successfully updated user_info!\n");
 
         // Fetch the user from the DB
-        // const [userRows] = await connection.execute(
-        //     "SELECT * FROM user_info WHERE u_email = ? LIMIT 1",
-        //     [email]
-        // );
+        console.log("Fetching data from the database to create user's session...");
+        const [userRows] = await connection.execute(
+            "SELECT * FROM user_info WHERE u_email = ? LIMIT 1",
+            [email]
+        );
 
-        // const userRecord = userRows[0];
+        const userRecord = userRows[0];
 
         // Return the safeUser (no password)
-        const { u_password: _, ...safeUser } = record;
+        const { u_password: _, ...safeUser } = userRecord;
         
         // Create session after successful OTP verification
-        // req.session.user = {
-        //     u_id: userRecord.u_id,
-        //     u_email: userRecord.u_email,
-        //     u_first_name: userRecord.u_first_name,
-        //     u_last_name: userRecord.u_last_name,
-        //     u_is_admin: userRecord.u_is_admin,
-        //     u_is_verified: userRecord.u_is_verified,
-        // };
+        req.session.user = {
+            u_id: userRecord.u_id,
+            u_email: userRecord.u_email,
+            u_first_name: userRecord.u_first_name,
+            u_last_name: userRecord.u_last_name,
+            u_is_verified: userRecord.u_is_verified,
+        };
 
-        // req.session.isAuthenticated = true;
+        req.session.isAuthenticated = true;
 
-        // console.log(req.session.user)
-        // console.log(req.session.isAuthenticated)
+        console.log(chalk.yellow("Session user:"), req.session.user);
+        console.log(chalk.yellow("Authentication status:"), req.session.isAuthenticated);
+        logGreen("Session created!\n")
 
         // Return the ok message
         logSuccess("One-time passcode successfully verified!\nProceed to user dashboard!");
@@ -400,16 +399,7 @@ user.post("/api/user/signup", async (req, res) => {
             message: "User created successfully",
             data: { insertId: user_id }
         });
-
-        // Create a session for the user
-        // req.session.user = {
-        //     u_id: userData.u_id,
-        //     u_email: userData.u_email,
-        //     u_first_name: userData.u_first_name,
-        //     u_last_name: userData.u_last_name,
-        //     u_is_admin: userData.u_is_admin,
-        //     u_is_verified: userData.u_is_verified,
-        // };
+        
         console.log(chalk.green("\nSuccessfully signed the user up!\nProceed to OTP verification!"));
         console.log(chalk.green("============ API END ============\n"));
 
@@ -444,7 +434,6 @@ user.post("/api/user/signup", async (req, res) => {
  * Log an existing user in
  * =========================
  */
-
 user.post("/api/user/login", async (req, res) => {
     logStart("Login POST Received.\nExecuting Login API Protocol...");
     try {
@@ -509,7 +498,10 @@ user.post("/api/user/login", async (req, res) => {
             return res.status(200).json({
                 status: 200,
                 message: "Successful login. Sending over user verification status",
-                data: userData.u_is_verified
+                data: {
+                    is_verified: userData.u_is_verified,
+                    skip_2fa: userData.skip_2fa
+                }
             });
         }
 
@@ -524,62 +516,37 @@ user.post("/api/user/login", async (req, res) => {
 });
 
 
-
-
-// Resend the verification email
-// user.post('/user/send-otp', async (req, res) => {
-//     try {
-//         const {u_email} = req.body || {};
-
-//         // Generate OTP
-//         const [otp, expiresAt] = generateOtp();
+/**
+ * =========================
+ * User Logout POST API
+ * Log the current user out
+ * =========================
+ */
+user.post("/api/user/logout", (req, res) => {
+    logStart("Logging the user out.\n");
+    console.log("Destroying session...");
+    req.session.destroy((err) => {
+        if (err) {
+            logFail(`Logout has failed.\nError:${err.stack}`);
+            return res.status(500).json({
+                status: 500,
+                message: "Logout failed",
+                data: null
+            });
+        }
+        // remove session cookie from browser
+        console.log("Removing cookie session");
+        res.clearCookie("connect.sid");
         
-//         console.log(u_email);
-//         // Store in DB
-//         await connection.execute(
-//             `
-//           INSERT INTO email_otp (email, otp, expires_at)
-//           VALUES (?, ?, ?)
-//           ON DUPLICATE KEY UPDATE
-//             otp = VALUES(otp),
-//             expires_at = VALUES(expires_at)
-//           `,
-//             [u_email, otp, expiresAt]
-//         );
+        logSuccess("Successfully logged the user out!");
+        return res.status(200).json({
+            status: 200,
+            message: "Logged out successfully",
+            data: null
+        });
+    });
+});
 
-//         // Send the OTP via email
-//         const subject = "GrowTalkPlay Login OTP";
-//         const body = `
-//           <h2>Login Verification</h2>
-//           <p>Your OTP is:</p>
-//           <h1 style="letter-spacing:2px;">${otp}</h1>
-//           <p>This OTP will expire in 5 minutes.</p>
-//         `;
-        
-//         sendEmail(u_email, subject, body);
-
-//         return res.status(200).json({
-//             status: 200,
-//             message: "A one-time password has been sent to your email. Please verify to complete login",
-//             email: u_email
-//         });
-
-//     } catch(err) {
-//         console.error("Error fetching user", err);
-//     }
-// })
-
-
-
-// Handle a basic GET Request
-// user.get('/', (req, res) => {
-//     res.json({
-//         "status":200,
-//         "message": "Response by get api"
-//     });
-
-//     console.log(`${req.method} request received from ${req.hostname}${req.ip} from path ${req.path} using ${req.protocol} with url ${req.url}`)
-// });  
 
 
 export default user

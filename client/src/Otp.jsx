@@ -35,33 +35,6 @@ function Otp({label}) {
     const email = localStorage.getItem("pendingOtpEmail") || "";
     const is_verified = localStorage.getItem("verificationStatus") || 0;
 
-    // async function reSendOtp(e) {
-    //     e.preventDefault();
-    //     console.log("Resending email...");
-    //     try {
-    //         const response = await fetch('http://localhost:8080/user/send-otp', {
-    //             method: "POST",
-    //             headers: {"Content-Type": "application/json"},
-    //             body: JSON.stringify({
-    //                 email
-    //             })
-    //         })
-
-    //         const result = await response.json().catch(() => ({}));
-
-    //         if(!response.ok){
-    //             setError(result?.message || "Failed verifying OTP");
-    //         }
-
-    //         else {
-    //             console.log("Successfully sent email")
-    //         }
-
-    //     } catch(err) {
-    //         console.error("Error sending email", err);
-    //     }
-    // }
-
     async function verifyEmail(e){
         e.preventDefault();
 
@@ -73,10 +46,12 @@ function Otp({label}) {
 
         try {
             // Send a POST Request to origin api/user/verify-otp
-            const response = await fetch('http://localhost:8080/api/user/verify-otp', {
+            const response = await fetch(import.meta.env.VITE_API_KEY + 'api/user/verify-otp', {
                 method: "POST",
 
                 headers: {"Content-Type": "application/json"},
+                
+                credentials: "include",
 
                 body: JSON.stringify({
                     email,
@@ -103,11 +78,12 @@ function Otp({label}) {
             console.log("Successful verification and login for User: ", user);
             localStorage.setItem("loggedInUser", JSON.stringify(user));
             localStorage.removeItem("pendingOtpEmail");
+            console.log("User successfully stored in localStorage.");
             navigate("/dashboard");
 
 
         } catch (err) {
-            setError(err?.message || "Unable to verify email");
+            setError(err?.message || "Unable to verify user.");
         } 
     }
 
@@ -119,9 +95,9 @@ function Otp({label}) {
             let origin;
 
             if (is_verified === 0) {
-                origin = 'http://localhost:8080/api/user/otp/email';
+                origin = import.meta.env.VITE_API_KEY + 'api/user/otp/email';
             } else {
-                origin = 'http://localhost:8080/api/user/otp/2fa'
+                origin = import.meta.env.VITE_API_KEY + 'api/user/otp/2fa';
             }
             console.log("Origin:", origin);
             const response_email = await fetch(origin, {
@@ -130,6 +106,8 @@ function Otp({label}) {
                 headers: {
                     'Content-Type': 'application/json'
                 },
+
+                credentials: "include",
 
                 body: JSON.stringify({
                     email: email

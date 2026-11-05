@@ -56,13 +56,15 @@ function Login() {
 
         try {
             // (1) Send a login data via a POST request to the server
-            const response = await fetch('http://localhost:8080/api/user/login', {
+            const response = await fetch(import.meta.env.VITE_API_KEY + 'api/user/login', {
                 method: 'POST',
 
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 
+                credentials: "include",
+
                 // The body contains the user's data
                 body: JSON.stringify({
                     u_email: form.email.trim(),
@@ -99,7 +101,14 @@ function Login() {
             localStorage.setItem("pendingOtpEmail", form.email.trim().toLowerCase());
 
             // Get the verified status form the resultant JSON data
-            const verified = result.data;
+            const verified = result.data.is_verified;
+            const skip_2fa = result.data.skip_2fa
+
+            if (skip_2fa === 1) {
+                console.log("Skipping two-factor authentication for developer")
+                navigate("/dashboard");
+                return;
+            }
 
             // (4) Route the user based on their verification status
             // Store the email in localStorage
@@ -109,12 +118,15 @@ function Login() {
                 localStorage.setItem("verificationStatus", 1);
 
                 // 2FA API Call
-                const response_2FA = await fetch('http://localhost:8080/api/user/otp/2fa', {
+                const response_2FA = await fetch(import.meta.env.VITE_API_KEY + 'api/user/otp/2fa', {
                     method: 'POST',
 
                     headers: {
                         'Content-Type': 'application/json'
                     },
+                    
+                    credentials: "include",
+
 
                     body: JSON.stringify({
                         email: form.email.trim().toLowerCase()
@@ -144,12 +156,14 @@ function Login() {
 
                 // Same code as in Signup.jsx -> Should make this into its own component
                 // Email Verification API Call
-                const response_email = await fetch('http://localhost:8080/api/user/otp/email', {
+                const response_email = await fetch(import.meta.env.VITE_API_KEY + 'api/user/otp/email', {
                     method: 'POST',
 
                     headers: {
                         'Content-Type': 'application/json'
                     },
+
+                    credentials: "include",
 
                     body: JSON.stringify({
                         email: form.email.trim().toLowerCase()

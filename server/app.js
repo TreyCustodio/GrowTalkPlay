@@ -1,6 +1,6 @@
 import cookieParser from 'cookie-parser';
-import session from "express-session";
 import express from 'express';
+import session from "express-session";
 import user from "./routes/user.js";
 import cors from "cors";
 
@@ -19,6 +19,8 @@ import cors from "cors";
 const app = express();
 const port = 8080;
 
+app.set('trust proxy', 1);
+
 // Listen for CRUD requests
 app.listen(port, ()=>{
     console.log(`Server is listening on ${port}`);
@@ -27,7 +29,7 @@ app.listen(port, ()=>{
 // Allow cross origin resource sharing
 app.use(cors({
     origin: "http://localhost:5173",
-    credential: true,
+    credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type']
 }));
@@ -44,13 +46,19 @@ app.use(
         saveUninitialized: false,
         cookie: {
             httpOnly: true,   // JS cannot read cookie
-            secure: true,    // true in production with HTTPS
-            sameSite: "none", // change from lax to none for deployment
+            secure: false,    // true in production with HTTPS
+            sameSite: "lax", // change from lax to none for deployment
             maxAge: 1000 * 60 * 60, // 1 hour
         },
     })
 );
 
+const requestTime = function (req, res, next) {
+    req.requestTime = Date.now()
+    next()
+}
+
+app.use(requestTime);
 // Use the user routing scheme in routes/user.js
 app.use(user);
 
