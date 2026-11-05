@@ -78,8 +78,8 @@ function Dashboard() {
         </section>
 
         <section id = "dashboardMain">
-            <button onClick={() => navigate("/login")}>Daily Activity</button>
-            <button onClick={() => navigate("/signup")}>Journal</button>
+            <button onClick={() => navigate("/dashboard/activity")}>Daily Activity</button>
+            <button onClick={() => navigate("/dashboard/journal")}>Journal</button>
         </section>
 
         <section id = "userInfo">

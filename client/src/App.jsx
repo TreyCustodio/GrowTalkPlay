@@ -8,6 +8,8 @@ import Unauthorized from './Unauthorized.jsx';
 import TwoFactor from './TwoFactor.jsx';
 import VerifyEmail from './VerifyEmail.jsx';
 
+import Journal from './Journal.jsx';
+import Activity from './Activity.jsx';
 
 
 import './App.css'
@@ -28,8 +30,16 @@ function App() {
           <Route path="/verify-email" element = {<VerifyEmail />} />
           <Route path="/2fa" element = {<TwoFactor />} />
           <Route path="/login" element = {<Login />} />
+
           <Route path="/dashboard" element = {<Dashboard />} />
+          <Route path="/dashboard/journal" element = {<Journal />} />
+          <Route path="/dashboard/activity" element = {<Activity />} />
+          
           <Route path="/unauthorized" element = {<Unauthorized />} />
+
+          
+
+
         </Routes>
       </BrowserRouter>
     </>

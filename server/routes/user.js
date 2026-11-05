@@ -42,6 +42,35 @@ function logGreen(message) {
     console.log(chalk.green(message));
 }
 
+async function createSession(req, email) {
+    // Fetch the user from the DB
+    console.log("Fetching data from the database to create user's session...");
+    const [userRows] = await connection.execute(
+        "SELECT * FROM user_info WHERE u_email = ? LIMIT 1",
+        [email]
+    );
+
+    const userRecord = userRows[0];
+
+    // Return the safeUser (no password)
+    const { u_password: _, ...safeUser } = userRecord;
+    
+    // Create session after successful OTP verification
+    req.session.user = {
+        u_id: userRecord.u_id,
+        u_email: userRecord.u_email,
+        u_first_name: userRecord.u_first_name,
+        u_last_name: userRecord.u_last_name,
+        u_is_verified: userRecord.u_is_verified,
+    };
+
+    req.session.isAuthenticated = true;
+
+    console.log(chalk.yellow("Session user:"), req.session.user);
+    console.log(chalk.yellow("Authentication status:"), req.session.isAuthenticated);
+    logGreen("Session created!\n")
+}
+
 /**
  * Generate and send a one-time passcode to the user
  * @param {*} process specifies whether the user is verifying for '2FA' or for 'email' verification
@@ -494,7 +523,13 @@ user.post("/api/user/login", async (req, res) => {
                 data: null
             });
         } else {
-            logSuccess("Successful user login!")
+            logSuccess("Successful user login!");
+
+            // Create the user's session if they are a dev
+            if (userData.skip_2fa === 1) {
+                await createSession(req, u_email);
+            }
+
             return res.status(200).json({
                 status: 200,
                 message: "Successful login. Sending over user verification status",
