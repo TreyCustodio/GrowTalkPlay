@@ -85,3 +85,12 @@ https://www.w3schools.com/react/react_router.asp
 <br><br>
 - MySQL UPDATE Statement:
 https://www.w3schools.com/mysql/mysql_update.asp
+<br><br>
+- List of useful SQL Commands:
+https://gist.github.com/bradtraversy/c831baaad44343cc945e76c2e30927b3
+<br><br>
+- JavaScript Variable Scope Examples:
+https://www.w3schools.com/js/js_let.asp
+<br><br>
+- Adding colors to the console!
+https://www.geeksforgeeks.org/node-js/how-to-set-node-js-console-font-color/
