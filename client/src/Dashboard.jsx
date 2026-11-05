@@ -1,5 +1,6 @@
-import {useNavigate} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 import {useState, useEffect} from "react";
+
 import Header2 from "./Header2";
 
 function Dashboard() {
@@ -72,8 +73,12 @@ function Dashboard() {
             <div>
                 <text>
                 Ready to grow today?<br></br>
-                Let's get started with an activity!
+                Let's get started with an {" "}
                 </text>
+
+                <Link to="/dashboard/activity" className = "link">
+                activity
+                </Link>!
             </div>
         </section>
 

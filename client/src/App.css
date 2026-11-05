@@ -213,3 +213,9 @@
   padding-bottom: 24px;
 }
 
+.link {
+  color: var(--gtp-button);
+  &:hover {
+    color:red;
+  }
+}
