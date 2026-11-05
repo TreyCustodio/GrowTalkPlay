@@ -1,0 +1,159 @@
+/* ============================
+   entry Component Styles
+
+   Original Template Written by Dr. Nasreen Arif
+   Modifed by Trey Custodio
+   ============================ */
+
+#entry label{
+    font-size: 18pt;
+    color: var(--title-shadow);
+    padding-right: 8px;
+}
+
+#entry input{
+    display: block;
+    width: 70vw; 
+    height: 20vh;
+
+    margin-left: 15vw;
+    margin-right: 15vw;
+
+    border: 1px solid var(--title-shadow);
+    background-color: white;
+    color: black;
+    font-size: 14pt;
+}
+
+
+#entry input.title{
+    display: block;
+    width: 70vw; 
+    height: 5vh;
+
+    margin-left: 15vw;
+    margin-right: 15vw;
+
+    border: 1px solid var(--title-shadow);
+    background-color: white;
+    text-align: center;
+
+}
+
+#entry-box h1, h2 {
+    margin-top: 0;
+    font-size: 24px;
+    font-family: var(--sans);
+    letter-spacing: -0.24px;
+    padding-top: 12px;
+    padding-bottom:12px;
+    background-color: var(--border-login);
+    border-bottom: 1px solid var(--title-shadow);
+    color: var(--title-shadow);
+    /* color: var(--title-color); */
+    /* text-shadow: 1px 1px var(--title-shadow); */
+
+}
+
+/* #entry input {
+    background-color: white;
+    color: white;
+} */
+
+
+
+/* Submit button */
+#entry-btn {
+    width: 50%;
+    margin-top: 48px;
+    height: 24px;
+
+    text-shadow: 1px 1px rgba(0,0,0,0.05);
+    background-color: rgba(50, 230, 50, 1.0);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    border: 1px solid var(--title-shadow-a);
+    border-radius: 6px;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+#entry-btn:hover {
+    background-color: rgba(0, 180, 0, 1.0);
+}
+
+#entry-btn:active {
+    transform: scale(0.98);
+}
+
+
+
+
+
+
+
+
+#entry-form input text{
+    color: black;
+}
+
+/*
+.entry-form {
+    max-width: 620px;
+    margin: 0;
+    padding: 26px 30px;
+    background-color: var(--bg);
+    border-radius: 10px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+*/
+
+/* Title */
+.entry-title {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #1f2937;
+}
+
+/* Field group */
+.entry-group {
+    margin-bottom: 14px;
+    margin-right: 14px;
+}
+
+/* Labels */
+.entry-label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #374151;
+}
+
+/* Inputs */
+.entry-input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 15px;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.entry-input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Error state */
+.entry-input.error {
+    border-color: #dc2626;
+}
+
+/* Error text */
+.entry-error {
+    margin-top: 4px;
+    font-size: 13px;
+    color: #dc2626;
+}
+

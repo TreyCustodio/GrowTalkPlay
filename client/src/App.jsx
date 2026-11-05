@@ -9,6 +9,7 @@ import TwoFactor from './TwoFactor.jsx';
 import VerifyEmail from './VerifyEmail.jsx';
 
 import Journal from './Journal.jsx';
+import Entry from './Entry.jsx';
 import Activity from './Activity.jsx';
 
 
@@ -33,7 +34,10 @@ function App() {
 
           <Route path="/dashboard" element = {<Dashboard />} />
           <Route path="/dashboard/journal" element = {<Journal />} />
+          <Route path="/dashboard/journal/entry" element = {<Entry />} />
+
           <Route path="/dashboard/activity" element = {<Activity />} />
+          
           
           <Route path="/unauthorized" element = {<Unauthorized />} />
 

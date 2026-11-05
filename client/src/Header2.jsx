@@ -1,5 +1,6 @@
 import sprout from './assets/sprout.png';
 import sprout2 from './assets/sprout2.png';
+import journal from './assets/journal.png';
 
 
 /**
@@ -13,7 +14,6 @@ function Header2() {
                     <img src={sprout}></img>
                     <text>GrowTalkPlay</text>
                     <img src={sprout2}></img>
-
                 </div>
             </section>
             <section id="spacer"></section>

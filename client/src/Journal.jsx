@@ -1,7 +1,7 @@
 import {useNavigate} from 'react-router-dom';
 import {useState, useEffect} from "react";
 
-import Header2 from "./Header2.jsx";
+import Header3 from "./Header3.jsx";
 
 export default function Journal() {
     const navigate = useNavigate();
@@ -14,7 +14,7 @@ export default function Journal() {
         async function fetchUserData() {
             try {
                 // Send a GET request to the server
-                const response = await fetch(import.meta.env.VITE_API_KEY + 'api/user/profile',
+                const response = await fetch(import.meta.env.VITE_API_KEY + 'api/user/profile/entries',
                     {
                         method: "GET",
                         credentials: "include"
@@ -47,10 +47,24 @@ export default function Journal() {
 
     }, [navigate]);
 
+
+
   return (
     <>
-        <Header2></Header2>
-        <h1>Journal</h1>
+        <Header3></Header3>
+        <h2>Select an Entry to Edit</h2>
+        <section id = "dashboardMain">
+            {/* {user.journals.entries} */}
+            {/* {user ?? "No entries yet! Add a new entry by clicking the New Entry button!"} */}
+        </section>
+
+        <h2>Create a new Entry</h2>
+        <section id = "dashboardMain">
+            <button onClick={() => navigate("/dashboard/journal/entry")}>New Entry</button>
+        </section>
+
+
+
 
     </>
   );

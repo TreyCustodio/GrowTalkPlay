@@ -158,6 +158,8 @@ async function sendOtp(process, req, res) {
 }
 
 const user = Router();
+
+
 /**
  * ===================
  * GET User Data API
@@ -178,6 +180,7 @@ user.get("/api/user/profile", (req, res) => {
             data: null
         });
     }
+
     logSuccess("Successfully fetched user!");
     return res.status(200).json({
         status: 200,
@@ -190,7 +193,73 @@ user.get("/api/user/profile", (req, res) => {
 
 /**
  * ===================
- * GET Otp for
+ * GET User Data API
+ * for Journal Entries
+ * ===================
+ */
+user.get("/api/user/profile/entries", async (req, res) => {
+    logStart("User Entries GET Received.\nExecuting API Protocol...");
+
+    try {
+        // Check the user's authentication status
+        console.log("Checking session authentication data...");
+        console.log(chalk.yellow("Session:"), req.session);
+        console.log(chalk.yellow("User:"), req.session.user);
+        console.log(chalk.yellow("Authentication status:"), req.session.isAuthenticated);
+        if (!req.session || !req.session.isAuthenticated) {
+            logFail("User is unauthorized.");
+            return res.status(401).json({
+                status: 401,
+                message: "Unauthorized",
+                data: null
+            });
+        }
+        logGreen("User is authorized!\n");
+        
+        // Query the journal_entries for user data
+        console.log("Finding user's journal entries...")
+        const user_id = req.session.user.u_id;
+        const [journal_rows] = await connection.execute(
+            `SELECT * from journal_entries
+            WHERE u_id = ?`,
+            [
+                user_id
+            ]
+        )
+        if (journal_rows.length === 0) {
+            logSuccess("Successfully fetched; user has no entries!");
+            return res.status(200).json({
+            status: 200,
+            message: "Successfully fetched user data",
+            data: null
+            })
+        }
+
+        logSuccess("Successfully fetched user's journals!");
+        return res.status(200).json({
+            status: 200,
+            message: "Successfully fetched user data",
+            data: {
+                journals: [journal_rows]
+            }
+            
+        })
+
+    } catch (err) {
+        logFail(`Unable to fetch user's journal entries.\nError: ${err.stack}`);
+        return res.status(500).json({
+                status: 500,
+                message: "Failed fetching user data",
+                data: null
+        })
+    }
+
+    
+});
+
+/**
+ * ===================
+ * POST Otp for
  * Email Verification
  * ===================
  */
@@ -583,5 +652,60 @@ user.post("/api/user/logout", (req, res) => {
 });
 
 
+/**
+ * =========================
+ * New Journal Entry POST API
+ * Post a journal entry to the DB
+ * =========================
+ */
+
+user.post("/api/user/journal/entry/new", async (req, res) => {
+    logStart("Beginning Journal Saving Protocol\n");
+
+    try {
+
+        // Get the journal data and user id
+        const title = req.body.entry_title;
+        const content = req.body.entry_content;
+        const user_id = req.body.user_id;
+        const user_email = req.body.user_email;
+
+        if (!title || !content || !user_id) {
+            logFail("Failed. Missing fields.")
+            return res.status(400).json({
+                status: 400,
+                message: "Missing necessary inputs"
+            });
+        }
+
+       
+
+        console.log("Inserting into database...")
+        const [saved_entry] = await connection.execute(
+            `INSERT INTO journal_entries
+            (u_id, title, content)
+            VALUES (?, ?, ?)`,
+            [
+                user_id,
+                title,
+                content
+
+            ]
+        )
+        logSuccess("Successfully stored entry!");
+        await createSession(req, user_email);
+        return res.status(200).json({
+            status:200,
+            message: "Saved journal entry"
+        })
+
+    } catch (err) {
+        logFail(`Unable to save entry\nError:${err.stack}`);
+        return res.status(500).json({
+            status: 500,
+            message: "Error saving entry"
+        })
+    }
+})
 
 export default user
