@@ -5,7 +5,9 @@ import Header3 from "./Header3.jsx";
 
 export default function Journal() {
     const navigate = useNavigate();
-    const [user, setUser] = useState(null);
+    // const [user, setUser] = useState(null);
+    const [entries, setEntries] = useState(null);
+
     const [loading, setLoading] = useState(true);
 
 
@@ -13,7 +15,7 @@ export default function Journal() {
     useEffect(() => {
         async function fetchUserData() {
             try {
-                // Send a GET request to the server
+                // Authenticate the user's session and obtain their journal entries
                 const response = await fetch(import.meta.env.VITE_API_KEY + 'api/user/profile/entries',
                     {
                         method: "GET",
@@ -29,9 +31,11 @@ export default function Journal() {
                 }
                 
                 // Receive the user's JSON data from the server
-                const data = await response.json();
-                console.log("User data:", data.data);
-                setUser(data.data);
+                // Store their journal entries in user_entries
+                const res = await response.json();
+                console.log("User entries list:", res.data);
+                setEntries(res.data);
+                // console.log("Entry 1:", entries.journals[0][0][0].title);
             
             // Catch any errors and safely navigate back to login
             } catch (error) {
@@ -47,15 +51,17 @@ export default function Journal() {
 
     }, [navigate]);
 
+    if (loading) return <p>Loading user data...</p>;
 
 
   return (
     <>
         <Header3></Header3>
-        <h2>Select an Entry to Edit</h2>
+        <h2>Select an Entry to Edit or View</h2>
         <section id = "dashboardMain">
-            {/* {user.journals.entries} */}
-            {/* {user ?? "No entries yet! Add a new entry by clicking the New Entry button!"} */}
+            {entries.journals[0][0].map((entry, index) => (
+                <button key={index}>{entry.title}</button>
+            ))}
         </section>
 
         <h2>Create a new Entry</h2>

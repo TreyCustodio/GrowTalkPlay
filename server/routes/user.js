@@ -219,7 +219,7 @@ user.get("/api/user/profile/entries", async (req, res) => {
         // Query the journal_entries for user data
         console.log("Finding user's journal entries...")
         const user_id = req.session.user.u_id;
-        const [journal_rows] = await connection.execute(
+        const journal_rows = await connection.execute(
             `SELECT * from journal_entries
             WHERE u_id = ?`,
             [
@@ -235,6 +235,7 @@ user.get("/api/user/profile/entries", async (req, res) => {
             })
         }
 
+        // Return the Journal Entries
         logSuccess("Successfully fetched user's journals!");
         return res.status(200).json({
             status: 200,
@@ -678,15 +679,28 @@ user.post("/api/user/journal/entry/new", async (req, res) => {
             });
         }
 
-       
+        // Find the user's journal entries
+        console.log("Finding user's journal entries...")
+        const journal_rows = await connection.execute(
+            `SELECT * from journal_entries
+            WHERE u_id = ?`,
+            [
+                user_id
+            ]
+        )
+        console.log("Journals");
+        console.log(journal_rows[0]);
+        const entry_id = journal_rows[0].length + 1;
+        console.log(entry_id);
 
         console.log("Inserting into database...")
         const [saved_entry] = await connection.execute(
             `INSERT INTO journal_entries
-            (u_id, title, content)
-            VALUES (?, ?, ?)`,
+            (u_id, entry_id, title, content)
+            VALUES (?, ?, ?, ?)`,
             [
                 user_id,
+                entry_id,
                 title,
                 content
 
