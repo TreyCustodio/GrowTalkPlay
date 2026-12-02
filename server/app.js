@@ -1,8 +1,10 @@
+import 'dotenv/config';
 import cookieParser from 'cookie-parser';
+import cors from "cors";
 import express from 'express';
 import session from "express-session";
+// import helmet from 'helmet';
 import user from "./routes/user.js";
-import cors from "cors";
 
 /**
  * ==============================================
@@ -19,10 +21,6 @@ import cors from "cors";
 const app = express();
 const port = 8080;
 
-app.set('trust proxy', 1);
-
-
-
 // Allow cross origin resource sharing
 app.use(cors({
     origin: process.env.CORS_ORGIN,
@@ -36,6 +34,11 @@ app.use(express.json());
 
 // Use Cookie Parser
 app.use(cookieParser());
+
+// Issue secure cookies behind a reverse proxy
+//  Reverse Proxy = server in front of application that
+//  receives incoming requests and forwards them to backend
+app.set('trust proxy', 1);
 
 // Use Sessions
 app.use(
