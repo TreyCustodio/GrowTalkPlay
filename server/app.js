@@ -19,7 +19,7 @@ import user from "./routes/user.js";
 
 // Define the app and the port number
 const app = express();
-const port = 8080;
+const port = process.env.PORT || 8080;
 
 // Allow cross origin resource sharing
 app.use(cors({
