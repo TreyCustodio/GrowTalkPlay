@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 02, 2026 at 10:48 PM
+-- Generation Time: Dec 02, 2026 at 11:03 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -31,8 +31,8 @@ CREATE TABLE `journal_entries` (
   `u_id` int(11) NOT NULL,
   `entry_id` int(11) NOT NULL,
   `title` text DEFAULT NULL,
-  `date_created` date NOT NULL DEFAULT current_timestamp(),
-  `date_updated` date NOT NULL DEFAULT current_timestamp(),
+  `date_created` datetime NOT NULL DEFAULT current_timestamp(),
+  `date_updated` datetime NOT NULL DEFAULT current_timestamp(),
   `content` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
