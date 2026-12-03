@@ -729,7 +729,7 @@ user.post("/api/user/journal/entry/new", async (req, res) => {
  * Post Request
  * =========================
  */
-user.post("api/user/verify-recaptcha", async (req, res) => {
+user.post("/api/user/verify-recaptcha", async (req, res) => {
     logStart("Verifying ReCAPTCHA...")
     const token = req.body.token;
     if (!token) {

@@ -51,12 +51,30 @@ app.use(cookieParser());
 //  receives incoming requests and forwards them to backend
 app.set('trust proxy', 1);
 
-// Use Sessions
+// Use Sessions: LOCAL
+// app.use(
+//     session({
+//         secret: process.env.SESSION_SECRET || "secretkey",
+//         resave: false,
+//         saveUninitialized: false,
+
+//         cookie: {
+//             httpOnly: true,   // JS cannot read cookie
+//             secure: false,    // true in production with HTTPS
+//             sameSite: "lax", // change from lax to none for deployment
+//             maxAge: 1000 * 60 * 60, // 1 hour
+//         },
+//     })
+// );
+
+
+// Use Sessions: DEPLOYED
 app.use(
     session({
         secret: process.env.SESSION_SECRET || "secretkey",
         resave: false,
         saveUninitialized: false,
+
         cookie: {
             httpOnly: true,   // JS cannot read cookie
             secure: true,    // true in production with HTTPS
@@ -65,7 +83,6 @@ app.use(
         },
     })
 );
-
 
 // Listen for CRUD requests
 app.listen(port, ()=>{
