@@ -30,7 +30,7 @@ app.use(cors({
 }));
 
 // Use Helmet Middleware
-app.use(helmet)
+app.use(helmet())
 app.use(
     helmet.contentSecurityPolicy({
         directives: {
