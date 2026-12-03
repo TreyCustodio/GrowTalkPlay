@@ -21,12 +21,12 @@ export default function ClickjackTest() {
                 ></iframe>
             </body>
 
-            {/* <h1> ClickJacking URL Test </h1>
+            <h1> ClickJacking URL Test </h1>
             <body>
                 <iframe
                     src="https://growtalkplay.onrender.com/dashboard" width="500" height="500" title="Frontend Clickjacking frame protection"
                 ></iframe>
-            </body> */}
+            </body>
         </html>
     )
 }
