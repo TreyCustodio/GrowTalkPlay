@@ -15,6 +15,8 @@ export default function ClickjackTest() {
 
             <body>
                 <iframe src="https://www.example.com/" width="500" height="500"></iframe>
+                {/* <iframe src="https://growtalkplay.onrender.com/dashboard" width="500" height="500"></iframe> */}
+
             </body>
         </html>
     )
