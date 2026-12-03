@@ -14,7 +14,7 @@ export default function ClickjackTest() {
             </head>
 
             <body>
-                <iframe src="https:www.example.com/" width="500" height="500"></iframe>
+                <iframe src="https://www.example.com/" width="500" height="500"></iframe>
             </body>
         </html>
     )
