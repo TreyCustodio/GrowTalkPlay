@@ -238,64 +238,67 @@ function Login() {
             </div>
         )}
 
-        <Header></Header>
-        <button className="home-button" type="button" onClick={() => navigate("/")}>
-            Home
-        </button>
-        <section id="signup-box">
-            <h1>User Login</h1>
+        <div inert={loading}>
 
-            <form id="signup-form" onSubmit={(e) => handleLogin(e)}>
-                <div>
-                    <Field label="Email" error = {errors.email}>
-                        <input
-                            value={form.email}
-                            onChange={(e) => updateField("email", e.target.value)}
+            <Header></Header>
+            <button className="home-button" type="button" onClick={() => navigate("/")}>
+                Home
+            </button>
+            <section id="signup-box">
+                <h1>User Login</h1>
+
+                <form id="signup-form" onSubmit={(e) => handleLogin(e)}>
+                    <div>
+                        <Field label="Email" error = {errors.email}>
+                            <input
+                                value={form.email}
+                                onChange={(e) => updateField("email", e.target.value)}
+                            />
+                        </Field>
+
+                        <Field label="Password" error = {errors.password}>
+                            <input
+                                type="password"
+                                value={form.password}
+                                onChange={(e) => updateField("password", e.target.value)}
+                            />
+                        </Field>
+                    </div>
+                    <br></br>
+
+                    {errors.captcha && <p className="form-error" role="alert">{errors.captcha}</p>}
+                    <div style={{ display: "flex", justifyContent: "center" }}>
+                        <ReCAPTCHA
+                            sitekey={import.meta.env.VITE_SITE_KEY}
+                            onChange={(value) => {
+                                setToken(value);
+                                if (value) {
+                                    setErrors((prev) => {
+                                        const next = { ...prev };
+                                        delete next.captcha;
+                                        return next;
+                                    });
+                                }
+                            }}
                         />
-                    </Field>
+                    </div>
 
-                    <Field label="Password" error = {errors.password}>
-                        <input
-                            type="password"
-                            value={form.password}
-                            onChange={(e) => updateField("password", e.target.value)}
-                        />
-                    </Field>
-                </div>
-                <br></br>
-
-                {errors.captcha && <p className="form-error" role="alert">{errors.captcha}</p>}
-                <div style={{ display: "flex", justifyContent: "center" }}>
-                    <ReCAPTCHA
-                        sitekey={import.meta.env.VITE_SITE_KEY}
-                        onChange={(value) => {
-                            setToken(value);
-                            if (value) {
-                                setErrors((prev) => {
-                                    const next = { ...prev };
-                                    delete next.captcha;
-                                    return next;
-                                });
-                            }
-                        }}
-                    />
-                </div>
-
-                <div>
-                    <button id="signup-btn" type="submit">Log in</button>
-                    <br></br><br></br>
-                    Don't have an account?<br></br>
-                    <Link to="/signup" className="link" style={{ textAlign: "center", fontSize: "12pt"}}>
-                        Create a new account
-                    </Link>
-                </div>
-            </form>
-                {/* <button id="signup-btn" type="submit" onClick={() => navigate("/dashboard")}>Dashboard</button> */}
+                    <div>
+                        <button id="signup-btn" type="submit">Log in</button>
+                        <br></br><br></br>
+                        Don't have an account?<br></br>
+                        <Link to="/signup" className="link" style={{ textAlign: "center", fontSize: "12pt"}}>
+                            Create a new account
+                        </Link>
+                    </div>
+                </form>
+                    {/* <button id="signup-btn" type="submit" onClick={() => navigate("/dashboard")}>Dashboard</button> */}
 
 
-        </section>
-        
-        <section id="spacer"></section>
+            </section>
+            
+            <section id="spacer"></section>
+        </div>
         </>
     )
 }

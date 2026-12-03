@@ -53,23 +53,6 @@ app.set('trust proxy', 1);
 
 
 // Use Sessions: LOCAL
-app.use(
-    session({
-        secret: process.env.SESSION_SECRET || "secretkey",
-        resave: false,
-        saveUninitialized: false,
-
-        cookie: {
-            httpOnly: true,   // JS cannot read cookie
-            secure: false,    // true in production with HTTPS
-            sameSite: "lax", // change from lax to none for deployment
-            maxAge: 1000 * 60 * 60, // 1 hour
-        },
-    })
-);
-
-
-// Use Sessions: DEPLOYED
 // app.use(
 //     session({
 //         secret: process.env.SESSION_SECRET || "secretkey",
@@ -78,12 +61,29 @@ app.use(
 
 //         cookie: {
 //             httpOnly: true,   // JS cannot read cookie
-//             secure: true,    // true in production with HTTPS
-//             sameSite: "none", // change from lax to none for deployment
+//             secure: false,    // true in production with HTTPS
+//             sameSite: "lax", // change from lax to none for deployment
 //             maxAge: 1000 * 60 * 60, // 1 hour
 //         },
 //     })
 // );
+
+
+// Use Sessions: DEPLOYED
+app.use(
+    session({
+        secret: process.env.SESSION_SECRET || "secretkey",
+        resave: false,
+        saveUninitialized: false,
+
+        cookie: {
+            httpOnly: true,   // JS cannot read cookie
+            secure: true,    // true in production with HTTPS
+            sameSite: "none", // change from lax to none for deployment
+            maxAge: 1000 * 60 * 60, // 1 hour
+        },
+    })
+);
 
 
 
