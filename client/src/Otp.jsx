@@ -10,6 +10,7 @@ function Otp({label}) {
 
     // Define States
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false)
 
     // Track values in the form
     const [form, setForm] = useState({

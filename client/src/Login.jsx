@@ -191,6 +191,7 @@ function Login() {
 
                 // Same code as in Signup.jsx -> Should make this into its own component
                 // Email Verification API Call
+                setLoading(true);
                 const response_email = await fetch(import.meta.env.VITE_API_KEY + 'api/user/otp/email', {
                     method: 'POST',
 
@@ -231,6 +232,12 @@ function Login() {
     // === Return HTML Code ===
     return (
         <>
+        {loading && (
+            <div  role="status" aria-live="polite">
+                sending email...
+            </div>
+        )}
+
         <Header></Header>
         <button className="home-button" type="button" onClick={() => navigate("/")}>
             Home
