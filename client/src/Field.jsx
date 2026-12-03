@@ -12,7 +12,7 @@ function Field({label, error, children}) {
         <div>
             <label>{label}</label>
             {children}
-            {error && <div className="signup-error"> {error} </div>}
+            {error && <div className="signup-error form-error"> {error} </div>}
         </div>
     );
 }

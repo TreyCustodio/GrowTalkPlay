@@ -1,7 +1,8 @@
 import {useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 import Header from "./Header.jsx";
 import Field from "./Field.jsx";
+import ReCAPTCHA from "react-google-recaptcha";
 
 function Login() {
     // Use Navigate
@@ -15,6 +16,15 @@ function Login() {
 
     // Track errors in the form
     const [errors, setErrors] = useState({});
+
+    // Token from Captcha
+    const [token, setToken] = useState(null);
+    
+    // Loading State
+    const [loading, setLoading] = useState(false);
+
+    // Submitted State
+    const [submitted, setSubmitted] = useState(false);
 
     // Validate the form's fields and check for errors
     function validate() {
@@ -53,8 +63,33 @@ function Login() {
         if (Object.keys(errs).length > 0) {
             return;
         }
+        
+        // Set errors for the CAPTCHA
+        if (!token) {
+            setErrors({ ...errs, captcha: "Please complete the reCAPTCHA" });
+            return;
+        }
+
+        setLoading(true);
 
         try {
+            // (0) Verify the reCAPTCHA token
+            const captchaRes = await fetch(
+                import.meta.env.VITE_API_KEY + "api/user/verify-recaptcha",
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ token }),
+                }
+            );
+
+            const captchaJson = await captchaRes.json().catch(() => ({}));
+
+            if (!captchaRes.ok) {
+                setErrors(captchaJson?.message || "reCAPTCHA verification failed.");
+                return;
+            }
+
             // (1) Send a login data via a POST request to the server
             const response = await fetch(import.meta.env.VITE_API_KEY + 'api/user/login', {
                 method: 'POST',
@@ -187,6 +222,8 @@ function Login() {
         // Catch any errors and display them
         } catch (err) {
             console.log("Failed to log user in:", err.message);
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -199,23 +236,49 @@ function Login() {
             <h1>User Login</h1>
 
             <form id="signup-form" onSubmit={(e) => handleLogin(e)}>
+                <div>
+                    <Field label="Email" error = {errors.email}>
+                        <input
+                            value={form.email}
+                            onChange={(e) => updateField("email", e.target.value)}
+                        />
+                    </Field>
 
-                <Field label="Email" error = {errors.email}>
-                    <input
-                        value={form.email}
-                        onChange={(e) => updateField("email", e.target.value)}
+                    <Field label="Password" error = {errors.password}>
+                        <input
+                            type="password"
+                            value={form.password}
+                            onChange={(e) => updateField("password", e.target.value)}
+                        />
+                    </Field>
+                </div>
+                <br></br>
+
+                {errors.captcha && <p className="form-error" role="alert">{errors.captcha}</p>}
+                <div style={{ display: "flex", justifyContent: "center" }}>
+                    <ReCAPTCHA
+                        sitekey={import.meta.env.VITE_SITE_KEY}
+                        onChange={(value) => {
+                            setToken(value);
+                            if (value) {
+                                setErrors((prev) => {
+                                    const next = { ...prev };
+                                    delete next.captcha;
+                                    return next;
+                                });
+                            }
+                        }}
                     />
-                </Field>
+                </div>
 
-                <Field label="Password" error = {errors.password}>
-                    <input
-                        type="password"
-                        value={form.password}
-                        onChange={(e) => updateField("password", e.target.value)}
-                    />
-                </Field>
-
-                <button id="signup-btn" type="submit">Log in</button>
+                <div>
+                    <button id="signup-btn" type="submit">Log in</button>
+                    <br></br><br></br>
+                    Don't have an account?<br></br>
+                    <Link to="/signup" className="link" style={{ textAlign: "center", fontSize: "12pt"}}>
+                        Create a new account
+                    </Link>
+                </div>
             </form>
                 {/* <button id="signup-btn" type="submit" onClick={() => navigate("/dashboard")}>Dashboard</button> */}
 

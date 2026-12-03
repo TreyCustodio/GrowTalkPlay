@@ -721,4 +721,41 @@ user.post("/api/user/journal/entry/new", async (req, res) => {
     }
 })
 
+
+
+/**
+ * =========================
+ * Verify ReCAPTCHA
+ * Post Request
+ * =========================
+ */
+user.post("api/user/verify-recaptcha", async (req, res) => {
+    logStart("Verifying ReCAPTCHA...")
+    const token = req.body.token;
+    if (!token) {
+        logFail("FAIL: No token provided")
+        return res
+            .status(400)
+            .json({ success: false, message: "No token provided" });
+    }
+    logGreen("Token found:", token);
+    const secret = process.env.RECAPTCHA_SECRET;
+    const verifyURL = "https://www.google.com/recaptcha/api/siteverify";
+    const params = new URLSearchParams({ secret, response: token });
+
+    try {
+        const googleRes = await fetch(verifyURL, { method: "POST", body: params });
+        const data = await googleRes.json();
+
+        console.log("Google status:", googleRes.status);
+        console.log("Google response:", data);
+        res.json(data);
+        logSuccess("Successfully verified reCAPTCHA token!")
+
+    } catch (err) {
+        logFail(`Error verifying reCAPTCHA: ${err}`, )
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
 export default user

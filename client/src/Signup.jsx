@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 import Header from "./Header.jsx";
 import Field from "./Field.jsx";
 import "./Signup.css";
@@ -198,8 +198,15 @@ function Signup() {
                         onChange={(e) => updateField("confirmPassword", e.target.value)}
                     />
                 </Field>
-
-                <button id="signup-btn" type="submit">Register</button>
+                
+                <div>
+                    <button id="signup-btn" type="submit">Register</button>
+                    <br></br><br></br>
+                    Already have an account?<br></br>
+                    <Link to="/login" className="link" style={{ textAlign: "center", fontSize: "12pt" }}>
+                        Login
+                    </Link>
+                </div>
             </form>
 
         </section>
