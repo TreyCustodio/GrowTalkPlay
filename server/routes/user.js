@@ -134,7 +134,7 @@ async function sendOtp(process, req, res) {
             <p>This OTP will expire in 5 minutes.</p>
         `;
         
-        sendEmail(u_email, subject, body);
+        await sendEmail(u_email, subject, body);
         
         // SUCCESS!
         console.log(chalk.green("\nSuccessfully sent One-time Passcode to the user's email!"));
@@ -147,8 +147,7 @@ async function sendOtp(process, req, res) {
     
     // FAIL...
     } catch (err){
-        console.log(chalk.red(`\nFailed to execute sendOtp() function...\nError: ${err.message}`));
-        console.log(chalk.red("============ API END ============\n"));
+        logFail(`Failed to execute sendOtp() function...\nError: ${err.message}`);
 
         return res.status(500).json({
             status: 500,
@@ -266,7 +265,7 @@ user.get("/api/user/profile/entries", async (req, res) => {
  */
 user.post("/api/user/otp/email", async (req, res) => {
     logStart("Email OTP POST Received.\nExecuting Email OTP API Protocol...");
-    sendOtp("email", req, res);
+    return sendOtp("email", req, res);
 })
 
 
@@ -278,7 +277,7 @@ user.post("/api/user/otp/email", async (req, res) => {
  */
 user.post("/api/user/otp/2fa", async (req, res) => {
     logStart("2FA OTP POST Received.\nExecuting 2FA OTP API Protocol...");
-    sendOtp("2fa", req, res);
+    return sendOtp("2fa", req, res);
 })
 
 

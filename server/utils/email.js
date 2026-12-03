@@ -11,7 +11,7 @@ import chalk from 'chalk';
 * @param {string} mailSubject - Subject of the email
 * @param {string} body - HTML content of the email
 */
-export function sendEmail(email, mailSubject, body) {
+export async function sendEmail(email, mailSubject, body) {
     // Create a transporter object using SMTP transport
     const transport = createTransport({
         host: "smtp.gmail.com",    // Gmail SMTP server
@@ -31,14 +31,15 @@ export function sendEmail(email, mailSubject, body) {
         subject: mailSubject,         // Email subject line
         html: body,                   // Email body as HTML
     };
-    // Send the email
-    transport.sendMail(mailOptions, function (err, result) {
-        if (err) {
-            console.error("Error in sending email:", err)
-        } else {
-            console.log(chalk.green(`Email successfully sent to ${email}.`));    // Log success
-        }
-    });
+    // Wait for the SMTP server to report success or failure.
+    try {
+        const result = await transport.sendMail(mailOptions);
+        console.log(chalk.green(`Email successfully sent to ${email}.`));
+        return result;
+    } catch (err) {
+        console.error("Error in sending email:", err);
+        throw err;
+    }
 }
 
 
