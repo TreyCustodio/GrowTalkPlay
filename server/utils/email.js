@@ -31,17 +31,18 @@ export async function sendEmail(email, mailSubject, body) {
         subject: mailSubject,         // Email subject line
         html: body,                   // Email body as HTML
     };
-    // Enforce a 20-second end-to-end deadline for sending this message.
+
+    // Enforce an end-to-end deadline for sending emails.
     let timeoutId;
+    let seconds = 30;
     try {
         const result = await Promise.race([
             transport.sendMail(mailOptions),
             new Promise((_, reject) => {
                 timeoutId = setTimeout(() => {
-                    const error = new Error("Email send timed out after 20 seconds.");
-                    error.code = "ETIMEDOUT";
+                    const error = new Error("Email send timed out.");
                     reject(error);
-                }, 20_000);
+                }, seconds * 1_000);
             }),
         ]);
         console.log(chalk.green(`Email successfully sent to ${email}.`));
