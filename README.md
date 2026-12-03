@@ -1,11 +1,12 @@
-# GrowTalkPlay - Milestone 1 Writeup
+# GrowTalkPlay - Milestone 2 Writeup
 ## Project Description
 - Trey Custodio<br>
 - CS-518 Fall 2026<br>
-- Milestone 1 - 10/8/2026<br><br>
+- Milestone 2 - 11/2/2026<br><br>
 
 - **GrowTalkPlay** is a web application designed to guide parents through the process of helping their children develop speech skills. The application provides parents with an interface they can use to keep track of their child's progress as they complete daily activities and progress through four different learning milestones.<br>
-- **Milestone 1** lays the foundation of the application by implementing the user registration process, login, email verification, two-factor authentication, logout, and protected access to the user's dashboard. **Milestone 2** will include project-specific features including a more personalized user dashboard and examples of daily activities that parents can do with their child to foster growth.
+
+- **Milestone 2** builds on the user registration process and implements a journal feature along with a more personalized user dashboard. Users can now create journal entries to take notes about activities that they performed with their child, giving them a space to reflect on their child's growth. In the future, a daily activity feature will be implemented, and the application will be fully deployed.
 
 ## Technologies Used
 ### Frontend
@@ -14,6 +15,8 @@
 ### Backend
 - Node.js
 - Express.js
+- chalk (for colorful success / failure messages)
+- cookie-parser
 ### Database
 - MySQL
 ### Email SMTP
@@ -36,6 +39,9 @@
     - `npm i cors`
     - `npm i mysql2`
     - `npm i nodemailer`
+    - `npm i chalk`
+    - `npm i cors`
+    - `npm i cookie-parser`
 4. Create `milestone1.sql` in `phpMyAdmin` and import it into `./database`
 5. Configure the following environment variables (*see `./env.example` for an example template*):
     - DB_HOST = 
@@ -49,34 +55,51 @@
 7. Run the client locally by running `npm run dev` inside `./client`
 8. Access your localhost in your browser
 
+### Database Tables
+1. `user_info`
+    - Primary Key: <u>u_id</u>
+    - contains registration and login information for each user
+    - contains one-time password, one-time password time frame, and user authentication status
+2. `journal_entries`
+    - Primary Key: (<u>u_id, entry_id</u>)
+    - Foreign Key: *u_id* -> used to access `user_info` and `user_growth`
+    - stores user journal entries
+    - identifies each entry using a composite key
+3. `user_growth`
+    - Primary Key: <u>u_id</u>
+    - stores information about the user's child and their progress
 ## Authentication Workflow
 1. Sign up for a new account by clicking `Sign up`
 2. Enter your `first name`, `last name`, `email address`, and `password` in the UI fields
 3. `Confirm your password` and press `register`
 4. Enter the `One-time Passcode` that is sent to your `email address` to `verify your email`
-5. Proceed to the `login` screen and press `login`
-6. Enter the `One-time Passcode` that is sent to your `email` to complete the `two-factor authentication`
-7. Proceed to the Dashboard
+5. Proceed to the Dashboard
+6. Click `Log out` to log out, keeping your dashboard protected
+7. Click `login` on the home screen to log back in
+8. Enter the `email` and `password` you registered with.
+9. Enter the `One-time Passcode` that is sent to your `email` to complete the `two-factor authentication`
+10. Proceed to the Dashboard
 
 
 ##  API Calls and Endpoints
-| Method        | Endpoint                      | Purpose                                                       |
-| ---           | ---                           | ---:                                                          |
-| POST          | /api/user/otp/email                | Send the 'verify email' OTP to the user's email               |
-| POST          | /api/user/otp/2fa                  | Send the 'two-factor authentication' OTP to the user's email  |
+| Method        | Endpoint                          | Purpose                                                       |
+| ---           | ---                               | ---:                                                          |
+| POST          | /api/user/otp/email               | Send the 'verify email' OTP to the user's email               |
+| POST          | /api/user/otp/2fa                 | Send the 'two-factor authentication' OTP to the user's email  |
 | POST          | /api/user/verify-otp              | Confirm the entered OTP is correct                            |
 | POST          | /api/user/signup                  | Register a new user   |
 | POST          | /api/user/login                   | Log the user in       |
-|               |                               |                       |
-| GET           | /api/user/profile                 | Fetch the user's data |
+| POST          | /api/user/login                   | Log the user out       |
+| POST          | /api/user/journal/entry/new       | Store a new journal entry in the Database       |
+| GET           | /api/user/profile                 | Fetch the user's data and confirm their session is authenticated |
+| GET           | /api/user/profile/entries         | Fetch the user's journal entries and confirm their session is still authenticated |
 
 ## Known Issues and Bugs
-### Two-Factor Authentication and Email Verification
-- Upon signing up or logging in, the server will send an email to the user which contains their One-time passcode (OTP). However, the application does not yet successfully verify the OTP.
-### Sessions and Cookies
+### Daily Activity Feature
 - `not yet implemented`
-### User Dashboard
-- `not yet implemented`
+
+### User_growth Table
+- columns implemented, but the table itself is not yet used in the application
 
 ## References
 - Dr. Nasreen Arif's lecture notes on HTML, CSS, JavaScript, React, MySQL, PhpMyAdmin, and Express.js<br><br>
