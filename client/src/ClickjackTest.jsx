@@ -1,0 +1,21 @@
+/**
+ * The purpose of this page is to
+ * confirm that the Helmet protection
+ * against ClickJacking, installed in the server,
+ * is working properly.
+ */
+
+
+export default function ClickjackTest() {
+    return (
+        <html>
+            <head>
+                <title>Clickjack Test Page</title>
+            </head>
+
+            <body>
+                <iframe src="http://https://www.example.com/" width="500" height="500"></iframe>
+            </body>
+        </html>
+    )
+}

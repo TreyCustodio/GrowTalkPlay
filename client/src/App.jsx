@@ -12,6 +12,8 @@ import Journal from './Journal.jsx';
 import Entry from './Entry.jsx';
 import Activity from './Activity.jsx';
 
+import ClickjackTest  from './ClickjackTest.jsx';
+
 
 import './App.css'
 
@@ -39,6 +41,7 @@ function App() {
           <Route path="/dashboard/activity" element = {<Activity />} />
           
           
+          <Route path="/clickjackTest" element = {<ClickjackTest />} />
           <Route path="/unauthorized" element = {<Unauthorized />} />
 
           

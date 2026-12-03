@@ -3,7 +3,7 @@ import cookieParser from 'cookie-parser';
 import cors from "cors";
 import express from 'express';
 import session from "express-session";
-// import helmet from 'helmet';
+import helmet from 'helmet';
 import user from "./routes/user.js";
 
 /**
@@ -28,6 +28,16 @@ app.use(cors({
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type']
 }));
+
+// Use Helmet Middleware
+app.use(
+    helmet.contentSecurityPolicy({
+        directives: {
+            defaultSrc: ["'self'"],
+            frameAncestors: ["'self'"], // prevent framing from other sites
+        },
+    })
+);
 
 // Use Express Middleware
 app.use(express.json());
