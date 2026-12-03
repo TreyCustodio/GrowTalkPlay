@@ -122,6 +122,7 @@ https://www.geeksforgeeks.org/node-js/how-to-set-node-js-console-font-color/
 ## AI Use
 ### Codex AI
 - Asked Codex to implement a strict end-to-end deadline for the `sendMail` function in `email.js` by creating a race condition which times out after a certain number of seconds
+- Asked how to ensure that Render would apply the protections against clickjacking on the frontend. Altered `Response Headers` on Render.
 <br><br><br>
 
 ---
