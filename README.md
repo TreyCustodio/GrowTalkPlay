@@ -124,6 +124,10 @@ https://www.geeksforgeeks.org/node-js/how-to-set-node-js-console-font-color/
 - Asked Codex to implement a strict end-to-end deadline for the `sendMail` function in `email.js` by creating a race condition which times out after a certain number of seconds
 - Asked how to ensure that Render would apply the protections against clickjacking on the frontend. Altered `Response Headers` on Render.
 - Added beautiful styling for the reCAPTCHA and error messages
+- Added a `Home` button on signup/login pages
+- Text alignment and centering for `Journal Entries`
+- CSS styling for the `journal` page
+- Helped create journal title matching algorithm in `journal.jsx`
 <br><br><br>
 
 ---

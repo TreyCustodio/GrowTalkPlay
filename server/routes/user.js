@@ -660,17 +660,21 @@ user.post("/api/user/logout", (req, res) => {
  */
 
 user.post("/api/user/journal/entry/new", async (req, res) => {
-    logStart("Beginning Journal Saving Protocol\n");
+    logStart("Beginning Journal Save Protocol\n");
 
     try {
+        const { entry_title: title, entry_content: content, entry_id } = req.body || {};
+        const user_id = req.session?.user?.u_id;
 
-        // Get the journal data and user id
-        const title = req.body.entry_title;
-        const content = req.body.entry_content;
-        const user_id = req.body.user_id;
-        const user_email = req.body.user_email;
+        if (!req.session?.isAuthenticated || !user_id) {
+            logFail("Unable to save entry: user is unauthorized.");
+            return res.status(401).json({
+                status: 401,
+                message: "Unauthorized"
+            });
+        }
 
-        if (!title || !content || !user_id) {
+        if (!title || typeof content !== "string") {
             logFail("Failed. Missing fields.")
             return res.status(400).json({
                 status: 400,
@@ -678,19 +682,49 @@ user.post("/api/user/journal/entry/new", async (req, res) => {
             });
         }
 
+        // An entry_id indicates this request should update an existing journal.
+        if (entry_id !== undefined && entry_id !== null) {
+            const [existingRows] = await connection.execute(
+                `SELECT entry_id FROM journal_entries
+                WHERE u_id = ? AND entry_id = ? LIMIT 1`,
+                [user_id, entry_id]
+            );
+
+            if (existingRows.length === 0) {
+                logFail("Unable to update entry: journal entry was not found.");
+                return res.status(404).json({
+                    status: 404,
+                    message: "Journal entry not found"
+                });
+            }
+
+            await connection.execute(
+                `UPDATE journal_entries
+                SET title = ?, content = ?, date_created = CURRENT_TIMESTAMP
+                WHERE u_id = ? AND entry_id = ?`,
+                [title, content, user_id, entry_id]
+            );
+
+            logSuccess("Successfully updated journal entry!");
+            return res.status(200).json({
+                status: 200,
+                message: "Updated journal entry"
+            });
+        }
+
         // Find the user's journal entries
         console.log("Finding user's journal entries...")
-        const journal_rows = await connection.execute(
-            `SELECT * from journal_entries
+        const [journal_rows] = await connection.execute(
+            `SELECT entry_id from journal_entries
             WHERE u_id = ?`,
-            [
-                user_id
-            ]
-        )
-        console.log("Journals");
-        console.log(journal_rows[0]);
-        const entry_id = journal_rows[0].length + 1;
-        console.log(entry_id);
+            [user_id]
+        );
+        const new_entry_id = journal_rows.reduce(
+            (largestId, row) => Math.max(largestId, Number(row.entry_id)),
+            0
+        ) + 1;
+        const user_email = req.session.user.u_email;
+        console.log(new_entry_id);
 
         console.log("Inserting into database...")
         const [saved_entry] = await connection.execute(
@@ -699,7 +733,7 @@ user.post("/api/user/journal/entry/new", async (req, res) => {
             VALUES (?, ?, ?, ?)`,
             [
                 user_id,
-                entry_id,
+                new_entry_id,
                 title,
                 content
 
@@ -709,7 +743,8 @@ user.post("/api/user/journal/entry/new", async (req, res) => {
         await createSession(req, user_email);
         return res.status(200).json({
             status:200,
-            message: "Saved journal entry"
+            message: "Saved journal entry",
+            entry_id: new_entry_id
         })
 
     } catch (err) {

@@ -51,6 +51,7 @@ app.use(cookieParser());
 //  receives incoming requests and forwards them to backend
 app.set('trust proxy', 1);
 
+
 // Use Sessions: LOCAL
 // app.use(
 //     session({

@@ -232,6 +232,9 @@ function Login() {
     return (
         <>
         <Header></Header>
+        <button className="home-button" type="button" onClick={() => navigate("/")}>
+            Home
+        </button>
         <section id="signup-box">
             <h1>User Login</h1>
 

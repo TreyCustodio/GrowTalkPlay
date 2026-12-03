@@ -2,6 +2,7 @@ import {useState} from "react";
 import {Link, useNavigate} from "react-router-dom";
 import Header from "./Header.jsx";
 import Field from "./Field.jsx";
+import ReCAPTCHA from "react-google-recaptcha";
 import "./Signup.css";
 
 /**
@@ -26,6 +27,9 @@ function Signup() {
     
     // Keep track of errors in the form
     const [errors, setErrors] = useState({});
+
+    // Token from CAPTCHA
+    const [token, setToken] = useState(null);
 
     // Validate the form's fields and check for errors
     function validate() {
@@ -71,9 +75,31 @@ function Signup() {
         if (Object.keys(errs).length > 0) {
             return;
         }
-        
+
+        if (!token) {
+            setErrors({ ...errs, captcha: "Please complete the reCAPTCHA" });
+            return;
+        }
 
         try {
+            // Verify the reCAPTCHA token before creating the account
+            const captchaRes = await fetch(
+                import.meta.env.VITE_API_KEY + "api/user/verify-recaptcha",
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ token }),
+                }
+            );
+            const captchaJson = await captchaRes.json().catch(() => ({}));
+
+            if (!captchaRes.ok || !captchaJson.success) {
+                setErrors({
+                    captcha: captchaJson.message || "reCAPTCHA verification failed. Please try again.",
+                });
+                return;
+            }
+
             // Send a POST Request to the server
             const response = await fetch(import.meta.env.VITE_API_KEY + 'api/user/signup', {
                 method: 'POST',
@@ -96,7 +122,7 @@ function Signup() {
             });
 
             // Wait for the response and log it
-            const result = await response.json();
+            const result = await response.json().catch(() => ({}));
             
             // Evaluate the error
             if (!response.ok) {
@@ -151,12 +177,16 @@ function Signup() {
         // Catch any errors and display them
         } catch (error) {
             console.error("Failed to fetch: ", error);
+            setErrors({ confirmPassword: "Unable to complete signup. Please try again." });
         }
     }
 
     return (
         <>
         <Header></Header>
+        <button className="home-button" type="button" onClick={() => navigate("/")}>
+            Home
+        </button>
         <section id="signup-box">
             <h1>Create Account</h1>
 
@@ -198,6 +228,24 @@ function Signup() {
                         onChange={(e) => updateField("confirmPassword", e.target.value)}
                     />
                 </Field>
+
+                <br></br>
+                {errors.captcha && <p className="form-error" role="alert">{errors.captcha}</p>}
+                <div style={{ display: "flex", justifyContent: "center" }}>
+                    <ReCAPTCHA
+                        sitekey={import.meta.env.VITE_SITE_KEY}
+                        onChange={(value) => {
+                            setToken(value);
+                            if (value) {
+                                setErrors((prev) => {
+                                    const next = { ...prev };
+                                    delete next.captcha;
+                                    return next;
+                                });
+                            }
+                        }}
+                    />
+                </div>
                 
                 <div>
                     <button id="signup-btn" type="submit">Register</button>

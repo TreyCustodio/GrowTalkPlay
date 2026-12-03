@@ -83,8 +83,8 @@ function Dashboard() {
         </section>
 
         <section id = "dashboardMain">
-            <button onClick={() => navigate("/dashboard/activity")}>Daily Activity</button>
-            <button onClick={() => navigate("/dashboard/journal")}>My Journal</button>
+            <button className="dashboard-button" onClick={() => navigate("/dashboard/activity")}>Daily Activity</button>
+            <button className="dashboard-button" onClick={() => navigate("/dashboard/journal")}>My Journal</button>
         </section>
 
         <section id = "userInfo">
@@ -103,7 +103,7 @@ function Dashboard() {
         </section>
 
         <section id = "dashboardMain">
-            <button onClick={handleLogout}>Log Out</button>
+            <button className="dashboard-button" onClick={handleLogout}>Log Out</button>
         </section>
         </>
     );
